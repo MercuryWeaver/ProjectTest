@@ -1,0 +1,274 @@
+:root {
+  --text: #6b6375;
+  --text-h: #08060d;
+  --bg: #fff;
+  --border: #e5e4e7;
+  --code-bg: #f4f3ec;
+  --accent: #aa3bff;
+  --accent-bg: rgba(170, 59, 255, 0.1);
+  --accent-border: rgba(170, 59, 255, 0.5);
+  --social-bg: rgba(244, 243, 236, 0.5);
+  --shadow:
+    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+
+  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, Consolas, monospace;
+
+  font: 18px/145% var(--sans);
+  letter-spacing: 0.18px;
+  color-scheme: light dark;
+  color: var(--text);
+  background: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  @media (max-width: 1024px) {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #000000;
+    --text-h: #000000;
+    --bg: #f2f2f2ff;
+    --border: #2e303a;
+    --code-bg: #1f2028;
+    --accent: #c084fc;
+    --accent-bg: rgb(255, 255, 255);
+    --accent-border: #d9d9d9ff;
+    --social-bg: rgba(47, 48, 58, 0.5);
+    --shadow:
+      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+  }
+
+  #social .button-icon {
+    filter: invert(1) brightness(2);
+  }
+}
+
+body {
+  margin: 0;
+}
+
+#root {
+  width: 1126px;
+  max-width: 100%;
+  margin: 0 auto;
+  text-align: center;
+  border-inline: 1px solid var(--border);
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+h1,
+h2 {
+  font-family: var(--heading);
+  font-weight: 500;
+  color: var(--text-h);
+}
+
+h1 {
+  font-size: 56px;
+  letter-spacing: -1.68px;
+  margin: 32px 0;
+  @media (max-width: 1024px) {
+    font-size: 36px;
+    margin: 20px 0;
+  }
+}
+h2 {
+  font-size: 24px;
+  line-height: 118%;
+  letter-spacing: -0.24px;
+  margin: 0 0 8px;
+  @media (max-width: 1024px) {
+    font-size: 20px;
+  }
+}
+
+p {
+  margin: 0;
+}
+
+code,
+.counter {
+  font-family: var(--mono);
+  display: inline-flex;
+  border-radius: 4px;
+  color: var(--text-h);
+}
+
+code {
+  font-size: 12px;
+  line-height: 135%;
+  padding: 4px 8px;
+  background: var(--code-bg);
+}
+
+.Rapport {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-top: 20px;
+  background: #ffffff;
+  width: 210mm;
+  height: 297mm;
+  box-sizing: border-box; /* ensures padding/border stay inside */
+  padding: 20mm;          /* optional: safe margin inside the page */
+}
+
+.RapportHeader {
+  display: grid;
+  grid-template-columns: 0.65fr 1.85fr 0.85fr 0.3fr;
+  gap: 0px 24px;              /* row-gap ↓ from 12px, col-gap same */
+  width: 90%;
+  padding: 8px 8px;           /* ↓ vertical padding */
+  box-sizing: border-box;
+  font-family: var(--heading);
+  font-size: 12px;
+  color: var(--text-h);
+  text-align: left;
+  line-height: 1.5;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+
+.RapportTable {
+  width: 90%;
+  border-collapse: collapse;
+  font-size: 12px;              /* ⬅ slightly smaller text */
+  line-height: 1.5;            /* ⬅ tighter lines */
+  margin-bottom: 16px;
+  table-layout: fixed;          /* ⬅ predictable column widths */
+}
+
+.RapportTable th {
+  text-align: center;
+  border: 1px solid #000000;
+  padding: 2px 4px;             /* ⬅ was no padding / default */
+  line-height: 1.15;
+}
+
+.RapportTable td {
+  border: 1px solid var(--border);
+  padding: 2px 4px;             /* ⬅ was 8px — biggest height saver */
+  text-align: justify;
+  vertical-align: top;
+  word-break: break-word;       /* allow long words to wrap */
+}
+
+
+.Absence {
+  font-size: 12px;
+  width: 90%;
+}
+
+.Absence .h {
+  color: var(--text-h);
+  text-align: left;
+  margin-bottom: 4px;          /* tighten heading gap */
+  line-height: 1.2;
+}
+
+.AbsenceTable {
+  width: 30%;
+  border-collapse: collapse;
+  font-family: var(--heading);
+  font-size: 11px;             /* slightly smaller than 12px */
+  line-height: 1.15;           /* ⬅ key: kills extra row height */
+}
+
+.AbsenceTable th,
+.AbsenceTable td {
+  border: 1px solid var(--border);
+  padding: 2px 6px;            /* ⬅ was 8px 12px — biggest height saver */
+  text-align: left;
+  white-space: nowrap;         /* prevents wrapping → keeps rows single-line */
+}
+
+.AbsenceTable th {
+  font-weight: normal;
+  width: 65%;
+}
+
+.SupportingWords {
+  box-sizing: border-box;
+  width: 90%
+}
+
+.SupportingWords .h{
+  font-size: 12px;
+  text-align: left;
+  margin-top: 16px;
+  margin-bottom: 4px;
+}
+
+.SupportingWords .Message{
+  box-sizing: border-box;
+  border: 1px solid #000000;
+  font-size: 12px;
+  text-align: justify;
+  padding:8px
+}
+
+.SignRow {
+  width: 90%;
+  display: flex;
+  justify-content: flex-end;   /* ⬅ pushes .Signage to the right */
+}
+
+.SignRow .Signage {
+  display: flex;
+  flex-direction: column;
+  margin-top: 20px;
+  margin-bottom: 80px;
+  margin-left: auto;
+  background: #ffffff
+}
+
+.SignRow .Signage .Name {
+  margin-bottom: 50px;
+  font-size: 12px;
+}
+
+.SignRow .Signage .Title {
+  font-size: 12px;
+}
+
+.RapportHeader1 {
+  width: 90%;
+  border-bottom: 1px solid var(--border);
+}
+
+.PageFooterNumber {
+  width: 90%;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  font-size: 12px;
+  font-family: var(--heading);
+  color: var(--text);
+}
+
+.SaveButton {
+  display: block;
+  margin: 0 auto;
+  width: fit-content;
+  font-family: var(--heading);
+  font-weight: 500;
+  font-size: 28px;
+  line-height: 135%;
+  letter-spacing: -0.9px;
+  color: var(--text-h);
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  border-radius: 4px;
+  padding: 8px 16px;
+  cursor: pointer;
+}
