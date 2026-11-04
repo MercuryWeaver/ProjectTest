@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'; // Tambahkan useRef
+import { useReactToPrint } from 'react-to-print'; // Import library
 import './App.css'
 
 const Student_Name = '|||||||||||||||||||||||||||||||||||||||||||||||||||||||'; //abt 50  characters
@@ -10,6 +11,7 @@ const Semester = '1';
 const Class = '10';
 const Homeroom_Teacher = 'Mr. Jonnathan Doe';
 const PageNumber = '1';
+const NIP = '1234567890';
 const RAPPORT_ROWS = [
   { Num: 1, Subject: 'Math',   UTS: 90,  UAS: 92, Tugas: 92, Average: 91, Attainment: 'Lorem ipsum dolor sit amet consectetur adipiscing elit. Sit amet consectetur adipiscing elit quisque faucibus ex. Adipiscing elit quisque faucibus ex sapien vitae pellentesque.' },
   { Num: 2, Subject: 'Physics',   UTS: 85,  UAS: 92, Tugas: 92, Average: 89, Attainment: 'Lorem ipsum dolor sit amet consectetur adipiscing elit. Sit amet consectetur adipiscing elit quisque faucibus ex. Adipiscing elit quisque faucibus ex sapien vitae pellentesque.' },
@@ -21,14 +23,15 @@ const RAPPORT_ROWS = [
 ]
 
 function App() {
-  const [count, setCount] = useState(0)
+  const componentRef = useRef(null);
 
-
-
-
+  const handlePrint = useReactToPrint({
+    contentRef: componentRef, // Menunjuk ke ref yang kita buat
+    documentTitle: 'Rapport_Siswa', // Nama file PDF nanti
+  });
   return (
     <>
-      <div className="Rapport">
+      <div className="Rapport" ref={componentRef}>
         <div className="RapportHeader">
           <span>Name</span>           <span>: {Student_Name}</span>         <span>Kelas</span>            <span>: {Class}</span>
           <span>NIS/NISN</span>       <span>: {Student_NIS}</span>          <span>Semester</span>         <span>: {Semester}</span>
@@ -84,10 +87,38 @@ function App() {
         </div>
         
         <div className="SignRow">
-          <div className="Signage">
-            <div className="Title">Homeroom Teacher,</div>
-            <div className="Name">Mr. Jonnathan Doe</div>
+          <div className="Parent">
+            <div className="Title">
+              <p>Acknowledging</p>
+              <p>Parent/Guardian,</p>
+            </div>
+            <div className="Name"><p>............................</p></div>
           </div>
+
+          <div className="Signage">
+            <div className="Title">
+              <p>............................</p>
+              <p>Homeroom Teacher,</p>
+            </div>
+            <div className="Name">
+              <p>{Homeroom_Teacher}</p>
+              <p>NIP.{NIP}</p>
+            </div>
+          </div>
+        </div>
+        
+        <div className="SignRow">
+            <div className="Principal">
+              <div className="Title">
+                <p>Acknowledging</p>
+                <p>School Principal,</p>
+              </div>
+              <div className="Name">
+                <p>{Homeroom_Teacher}</p>
+                <p>NIP.{NIP}</p>
+              </div>
+            </div>
+
         </div>
 
         <div className="PageFooter">
@@ -98,8 +129,8 @@ function App() {
         </div>
       </div>
 
-      <button className="SaveButton" onClick={() => console.log('Save clicked')}>
-        Save
+      <button className="SaveButton" onClick={handlePrint}>
+        Download
       </button>
     </>
   )

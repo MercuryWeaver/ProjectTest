@@ -139,27 +139,27 @@ code {
   color: var(--text-h);
   text-align: left;
   line-height: 1.5;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 0.26mm solid #000000;
   margin-bottom: 16px;
 }
 
 .RapportTable {
   border-collapse: collapse;
   font-size: 12px;              /* ⬅ slightly smaller text */
-  line-height: 1.5;            /* ⬅ tighter lines */
+  line-height: 1.15;            /* ⬅ tighter lines */
   margin-bottom: 16px;
   table-layout: fixed;          /* ⬅ predictable column widths */
 }
 
 .RapportTable th {
   text-align: center;
-  border: 1px solid #000000;
+  border: 0.26mm solid #000000;
   padding: 2px 4px;             /* ⬅ was no padding / default */
   line-height: 1.15;
 }
 
 .RapportTable td {
-  border: 1px solid var(--border);
+  border: 0.26mm solid #000000;
   padding: 2px 4px;             /* ⬅ was 8px — biggest height saver */
   text-align: justify;
   vertical-align: top;
@@ -189,10 +189,10 @@ code {
 
 .AbsenceTable th,
 .AbsenceTable td {
-  border: 1px solid var(--border);
-  padding: 2px 6px;            /* ⬅ was 8px 12px — biggest height saver */
+  border: 0.26mm solid #000000;
+  padding: 2px 6px;
   text-align: left;
-  white-space: nowrap;         /* prevents wrapping → keeps rows single-line */
+  white-space: nowrap;
 }
 
 .AbsenceTable th {
@@ -203,6 +203,7 @@ code {
 .SupportingWords {
   box-sizing: border-box;
   width: 100%;
+  line-height: 1.15;
 }
 
 .SupportingWords .h{
@@ -214,7 +215,7 @@ code {
 
 .SupportingWords .Message{
   box-sizing: border-box;
-  border: 1px solid #000000;
+  border: 0.26mm solid #000000;
   font-size: 12px;
   text-align: justify;
   padding:8px
@@ -235,20 +236,37 @@ code {
   background: #ffffff
 }
 
-.SignRow .Signage .Title {
-  margin-bottom: 50px;
-  font-size: 12px;
+.SignRow .Parent {
+  display: flex;
+  flex-direction: column;
+  margin-top: 20px;
+  margin-left: 0;
+  background: #ffffff
 }
 
-.SignRow .Signage .Name {
+.SignRow .Principal {
+  display: flex;
+  flex-direction: column;
+  margin-left: 0;
+  background: #ffffff;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.SignRow p {
   font-size: 12px;
+  line-height: 1.15;
+}
+
+.Title {
+  margin-bottom: 50px;
 }
 
 .PageFooter {
   display: grid;
   grid-template-columns: 1fr 1fr;
   width: 100%;
-  border-top: 1px solid var(--border);
+  border-top: 0.26mm solid #000000;
   text-align: center;
   font-size: 8px;
   font-family: var(--heading);
