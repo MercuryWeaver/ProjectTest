@@ -29,7 +29,11 @@
     font-size: 16px;
   }
 }
-
+#root {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
 @media (prefers-color-scheme: dark) {
   :root {
     --text: #000000;
@@ -115,21 +119,20 @@ code {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  margin-top: 20px;
+  margin: 20px;
   background: #ffffff;
   width: 210mm;
   height: 297mm;
-  box-sizing: border-box; /* ensures padding/border stay inside */
-  padding: 20mm;          /* optional: safe margin inside the page */
+  box-sizing: border-box;
+  padding: 25.4mm 25.4mm 0 25.4mm;
 }
 
 .RapportHeader {
+  width: 100%;
   display: grid;
   grid-template-columns: 0.65fr 1.85fr 0.85fr 0.3fr;
-  gap: 0px 24px;              /* row-gap ↓ from 12px, col-gap same */
-  width: 90%;
-  padding: 8px 8px;           /* ↓ vertical padding */
+  gap: 0px 24px;
+  padding: 8px 8px; 
   box-sizing: border-box;
   font-family: var(--heading);
   font-size: 12px;
@@ -141,7 +144,6 @@ code {
 }
 
 .RapportTable {
-  width: 90%;
   border-collapse: collapse;
   font-size: 12px;              /* ⬅ slightly smaller text */
   line-height: 1.5;            /* ⬅ tighter lines */
@@ -167,7 +169,7 @@ code {
 
 .Absence {
   font-size: 12px;
-  width: 90%;
+  width: 100%;
 }
 
 .Absence .h {
@@ -200,7 +202,7 @@ code {
 
 .SupportingWords {
   box-sizing: border-box;
-  width: 90%
+  width: 100%;
 }
 
 .SupportingWords .h{
@@ -219,7 +221,7 @@ code {
 }
 
 .SignRow {
-  width: 90%;
+  width: 100%;
   display: flex;
   justify-content: flex-end;   /* ⬅ pushes .Signage to the right */
 }
@@ -228,37 +230,50 @@ code {
   display: flex;
   flex-direction: column;
   margin-top: 20px;
-  margin-bottom: 80px;
+  margin-bottom: 2mm;
   margin-left: auto;
   background: #ffffff
 }
 
-.SignRow .Signage .Name {
+.SignRow .Signage .Title {
   margin-bottom: 50px;
   font-size: 12px;
 }
 
-.SignRow .Signage .Title {
+.SignRow .Signage .Name {
   font-size: 12px;
 }
 
-.RapportHeader1 {
-  width: 90%;
-  border-bottom: 1px solid var(--border);
-}
-
-.PageFooterNumber {
-  width: 90%;
+.PageFooter {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
   border-top: 1px solid var(--border);
   text-align: center;
-  font-size: 12px;
+  font-size: 8px;
   font-family: var(--heading);
   color: var(--text);
+
+  margin: 0;
+  margin-top: auto;
+  margin-bottom: 20mm;
+}
+
+.PageFooter .Right {
+  text-align: right;
+  padding-right: 12px;
+}
+
+.PageFooter .Left {
+  text-align: left;
+  padding-left: 12px;
+  display: flex;
+  height: 80%;
 }
 
 .SaveButton {
   display: block;
-  margin: 0 auto;
+  margin: 16px auto;
   width: fit-content;
   font-family: var(--heading);
   font-weight: 500;

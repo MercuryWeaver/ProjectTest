@@ -9,13 +9,15 @@ const School_Year = '2020';
 const Semester = '1';
 const Class = '10';
 const Homeroom_Teacher = 'Mr. Jonnathan Doe';
-
+const PageNumber = '1';
 const RAPPORT_ROWS = [
   { Num: 1, Subject: 'Math',   UTS: 90,  UAS: 92, Tugas: 92, Average: 91, Attainment: 'Lorem ipsum dolor sit amet consectetur adipiscing elit. Sit amet consectetur adipiscing elit quisque faucibus ex. Adipiscing elit quisque faucibus ex sapien vitae pellentesque.' },
   { Num: 2, Subject: 'Physics',   UTS: 85,  UAS: 92, Tugas: 92, Average: 89, Attainment: 'Lorem ipsum dolor sit amet consectetur adipiscing elit. Sit amet consectetur adipiscing elit quisque faucibus ex. Adipiscing elit quisque faucibus ex sapien vitae pellentesque.' },
   { Num: 3, Subject: 'Chemistry', UTS: 92,  UAS: 92, Tugas: 92, Average: 92, Attainment: 'Lorem ipsum dolor sit amet consectetur adipiscing elit. Sit amet consectetur adipiscing elit quisque faucibus ex. Adipiscing elit quisque faucibus ex sapien vitae pellentesque.' },
   { Num: 4, Subject: 'Biology',   UTS: 88,  UAS: 92, Tugas: 92, Average: 90, Attainment: 'Lorem ipsum dolor sit amet consectetur adipiscing elit. Sit amet consectetur adipiscing elit quisque faucibus ex. Adipiscing elit quisque faucibus ex sapien vitae pellentesque.' },
   { Num: 5, Subject: 'English',    UTS: 95,  UAS: 92, Tugas: 92, Average: 93, Attainment: 'Lorem ipsum dolor sit amet consectetur adipiscing elit. Sit amet consectetur adipiscing elit quisque faucibus ex. Adipiscing elit quisque faucibus ex sapien vitae pellentesque.' },
+  { Num: 5, Subject: 'English',    UTS: 95,  UAS: 92, Tugas: 92, Average: 93, Attainment: 'Lorem ipsum dolor sit amet consectetur adipiscing elit. Sit amet consectetur adipiscing elit quisque faucibus ex. Adipiscing elit quisque faucibus ex sapien vitae pellentesque.' },
+
 ]
 
 function App() {
@@ -83,12 +85,17 @@ function App() {
         
         <div className="SignRow">
           <div className="Signage">
+            <div className="Title">Homeroom Teacher,</div>
             <div className="Name">Mr. Jonnathan Doe</div>
-            <div className="Title">Kepala Sekolah SMA Negeri 1</div>
           </div>
         </div>
 
-        <div className="PageFooterNumber">Page 1 of 1</div>
+        <div className="PageFooter">
+          <div className="Left">
+            {Class} | {Student_Name} | {Class}
+          </div>
+          <div className="Right">Page : {PageNumber}</div>
+        </div>
       </div>
 
       <button className="SaveButton" onClick={() => console.log('Save clicked')}>
