@@ -1,6 +1,6 @@
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
+  --text: #000000;
+  --text-h: #000000;
   --bg: #fff;
   --border: #e5e4e7;
   --code-bg: #f4f3ec;
@@ -153,13 +153,13 @@ code {
 
 .RapportTable th {
   text-align: center;
-  border: 0.26mm solid #000000;
+  border: 1pt solid #000000;
   padding: 2px 4px;             /* ⬅ was no padding / default */
   line-height: 1.15;
 }
 
 .RapportTable td {
-  border: 0.26mm solid #000000;
+  border: 1pt solid #000000;
   padding: 2px 4px;             /* ⬅ was 8px — biggest height saver */
   text-align: justify;
   vertical-align: top;
@@ -189,7 +189,7 @@ code {
 
 .AbsenceTable th,
 .AbsenceTable td {
-  border: 0.26mm solid #000000;
+  border: 1pt solid #000000;
   padding: 2px 6px;
   text-align: left;
   white-space: nowrap;
@@ -215,7 +215,7 @@ code {
 
 .SupportingWords .Message{
   box-sizing: border-box;
-  border: 0.26mm solid #000000;
+  border: 1pt solid #000000;
   font-size: 12px;
   text-align: justify;
   padding:8px

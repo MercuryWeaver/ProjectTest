@@ -18,7 +18,7 @@ const RAPPORT_ROWS = [
   { Num: 3, Subject: 'Chemistry', UTS: 92,  UAS: 92, Tugas: 92, Average: 92, Attainment: 'Lorem ipsum dolor sit amet consectetur adipiscing elit. Sit amet consectetur adipiscing elit quisque faucibus ex. Adipiscing elit quisque faucibus ex sapien vitae pellentesque.' },
   { Num: 4, Subject: 'Biology',   UTS: 88,  UAS: 92, Tugas: 92, Average: 90, Attainment: 'Lorem ipsum dolor sit amet consectetur adipiscing elit. Sit amet consectetur adipiscing elit quisque faucibus ex. Adipiscing elit quisque faucibus ex sapien vitae pellentesque.' },
   { Num: 5, Subject: 'English',    UTS: 95,  UAS: 92, Tugas: 92, Average: 93, Attainment: 'Lorem ipsum dolor sit amet consectetur adipiscing elit. Sit amet consectetur adipiscing elit quisque faucibus ex. Adipiscing elit quisque faucibus ex sapien vitae pellentesque.' },
-  { Num: 5, Subject: 'English',    UTS: 95,  UAS: 92, Tugas: 92, Average: 93, Attainment: 'Lorem ipsum dolor sit amet consectetur adipiscing elit. Sit amet consectetur adipiscing elit quisque faucibus ex. Adipiscing elit quisque faucibus ex sapien vitae pellentesque.' },
+  { Num: 6, Subject: 'English',    UTS: 95,  UAS: 92, Tugas: 92, Average: 93, Attainment: 'Lorem ipsum dolor sit amet consectetur adipiscing elit. Sit amet consectetur adipiscing elit quisque faucibus ex. Adipiscing elit quisque faucibus ex sapien vitae pellentesque.' },
 
 ]
 
@@ -27,7 +27,7 @@ function App() {
 
   const handlePrint = useReactToPrint({
     contentRef: componentRef, // Menunjuk ke ref yang kita buat
-    documentTitle: 'Rapport_Siswa', // Nama file PDF nanti
+    documentTitle: `${Student_NIS}_${Semester}_${School_Year}`, // Nama file PDF nanti
   });
   return (
     <>
@@ -39,7 +39,7 @@ function App() {
           <span>Alamat</span>         <span>: {School_Address}</span>
         </div>
 
-        <div className="RapportTable">
+        <table className="RapportTable">
           <thead>
             <tr>
               <th>Num</th>
@@ -64,7 +64,7 @@ function App() {
               </tr>
             ))}
           </tbody>
-        </div>
+        </table>
 
         <div className="Absence">
           <div className="h">Absence</div>
