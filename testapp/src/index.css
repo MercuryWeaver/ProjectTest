@@ -14,6 +14,7 @@
   --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
   --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
+  --times: 'Times New Roman', Times, serif;
 
   font: 18px/145% var(--sans);
   letter-spacing: 0.18px;
@@ -70,42 +71,8 @@ body {
   box-sizing: border-box;
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
-
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-
 p {
   margin: 0;
-}
-
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
 }
 
 code {
@@ -116,15 +83,15 @@ code {
 }
 
 .Rapport {
+  font-family: var(--times);
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin: 20px;
   background: #ffffff;
   width: 210mm;
   height: 297mm;
   box-sizing: border-box;
-  padding: 25.4mm 25.4mm 0 25.4mm;
+  padding: 0 25.4mm 0 25.4mm;
 }
 
 .RapportHeader {
@@ -132,15 +99,15 @@ code {
   display: grid;
   grid-template-columns: 0.65fr 1.85fr 0.85fr 0.3fr;
   gap: 0px 24px;
-  padding: 8px 8px; 
+  padding: 0 8px 8px 8px; 
   box-sizing: border-box;
-  font-family: var(--heading);
   font-size: 12px;
   color: var(--text-h);
   text-align: left;
   line-height: 1.5;
   border-bottom: 0.26mm solid #000000;
   margin-bottom: 16px;
+  margin-top: 20mm;
 }
 
 .RapportTable {
@@ -173,7 +140,6 @@ code {
 }
 
 .Absence .h {
-  color: var(--text-h);
   text-align: left;
   margin-bottom: 4px;          /* tighten heading gap */
   line-height: 1.2;
@@ -182,7 +148,6 @@ code {
 .AbsenceTable {
   width: 30%;
   border-collapse: collapse;
-  font-family: var(--heading);
   font-size: 11px;             /* slightly smaller than 12px */
   line-height: 1.15;           /* ⬅ key: kills extra row height */
 }
@@ -233,7 +198,6 @@ code {
   margin-top: 20px;
   margin-bottom: 2mm;
   margin-left: auto;
-  background: #ffffff
 }
 
 .SignRow .Parent {
@@ -241,14 +205,12 @@ code {
   flex-direction: column;
   margin-top: 20px;
   margin-left: 0;
-  background: #ffffff
 }
 
 .SignRow .Principal {
   display: flex;
   flex-direction: column;
   margin-left: 0;
-  background: #ffffff;
   margin-left: auto;
   margin-right: auto;
 }
@@ -266,15 +228,14 @@ code {
   display: grid;
   grid-template-columns: 1fr 1fr;
   width: 100%;
-  border-top: 0.26mm solid #000000;
+  border-top: 1pt solid #000000;
   text-align: center;
   font-size: 8px;
-  font-family: var(--heading);
-  color: var(--text);
 
   margin: 0;
   margin-top: auto;
   margin-bottom: 20mm;
+  padding-bottom: 45.9px;
 }
 
 .PageFooter .Right {
