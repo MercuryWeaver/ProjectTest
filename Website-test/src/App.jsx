@@ -7,6 +7,7 @@ import {
 } from "react-router-dom";
 import StudentHome from "./pages/StudentHome";
 import SignUp from "./pages/signup";
+import ForgotPage from "./pages/forgot";
 
 function App() {
     return (
@@ -17,6 +18,10 @@ function App() {
                 <Route
                     path="/sign-up"
                     element={<SignUp />}
+                />
+                <Route
+                    path="/ForgotPage"
+                    element={<ForgotPage />}
                 />
             </Routes>
         </Router>

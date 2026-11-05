@@ -4,13 +4,13 @@ import { Nav, NavLink, NavMenu } from "./NavbarElements.jsx";
 const Navbar = () => {
     return (
         <>
-            <Nav>
+            {/* <Nav>
                 <NavMenu>
                     <NavLink to="/sign-up" activeStyle>
                         Sign Up
                     </NavLink>
                 </NavMenu>
-            </Nav>
+            </Nav> */}
         </>
     );
 };
