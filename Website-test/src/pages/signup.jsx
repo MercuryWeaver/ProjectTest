@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import LockIcon from '../assets/icons/figma-aset/mdi_lock.svg?react';
+import EmailIcon from '../assets/icons/figma-aset/dashicons_email.svg?react';
 import styled from "styled-components";
 import schoolbgdef from "../assets/ppdb.jpeg"
 
@@ -39,7 +41,7 @@ const BigText = styled.div`
         text-align: left;
         color: #ffffff;
         font-weight: 500;
-        font-size: 32px;
+        font-size: 1.5cqi;
         line-height: 1;
         margin-right: auto;
         margin-left: 4vw;
@@ -50,22 +52,24 @@ const SignUpBox = styled.div`
     background: #ffffff;
     height: 83.3vh;
     width: 37.5vw;
-    border-radius: 5%;
+    flex-shrink: 0;
+    border-radius: calc(30 / 540 * 37.5vw);
     z-index: 12;
     font-size: 1rem;
     container-type: inline-size;
     margin: 9vh 4.5vh auto auto;
-
+    font-family: 'Poppins', sans-serif;
     & > ${Title} {
         color: #202372;
+        height: calc(80 / 750 * 83.3vh);
         font-weight: 700;
         font-size: 7cqi;
-        padding-top: 12cqi;
-        padding-bottom: 12cqi;
+        padding-top: calc(79 / 750 * 83.3vh);
+        padding-bottom: calc(23 / 750 * 83.3vh);
     }
 
     & > ${SignForm} {
-        width: 80%;
+        width: calc(430 / 540 * 37.5vw);
         margin-left: auto;
         margin-right: auto;
         margin-bottom: 5cqi;
@@ -80,13 +84,21 @@ const SignUpBox = styled.div`
         }
 
         & > ${Form} {
+            display: flex;
+            align-items: center;
+            height: calc(39 / 750 * 83.3vh);
             text-align: left;
-            padding: 2cqi;
+            padding: calc(14 / 750 * 83.3vh);
             border-radius: 2cqi;
-            color: #2023725E;
             border: 0.5cqi solid #20237226;
-            font-weight: 500;
-            font-size: 2.5cqi;
+            font-size: 2.8 cqi;
+
+            & > svg {
+                flex-shrink: 0;
+                font-size: 1.1em;
+                margin-right: calc(8 / 540 * 37.5vw);
+                color: #444CD1;
+            }
 
             & > input {
                 width: 100%;
@@ -96,22 +108,33 @@ const SignUpBox = styled.div`
                 font: inherit;
                 color: #202372;
 
-                &::placeholder { color: #20237280; }
+                &::placeholder {
+                    color: rgba(32, 35, 114, 0.37); 
+                    font-weight: 600;
+                }
             }
         }
     }
 
     & > ${LoginButton} {
-        width: 80%;
+        box-sizing: border-box;
+        align-items: center;
+        display: flex;
+        justify-content: center;
+        height: calc(70 / 750 * 83.3vh);
+        width: calc(430 / 540 * 37.5vw);
+        padding: calc(14 / 750 * 83.3vh);
         margin-left: auto;
         margin-right: auto;
-        margin-bottom: 5cqi;
-        padding: 2cqi;
+        margin-top: 42px;
+        margin-bottom: 23px;
         border-radius: 2cqi;
         background: #444CD1;
         color: #ffffff;
+        border: 0;
+        font: inherit;
         font-weight: 700;
-        font-size: 4cqi;
+        font-size: 24px;
         cursor: pointer;
 
         &:hover {
@@ -120,17 +143,22 @@ const SignUpBox = styled.div`
     }
 
     & > ${ForgotButton} {
-        width: 80%;
+        box-sizing: border-box;
+        align-items: center;
+        display: flex;
+        justify-content: center;
+        height: calc(70 / 750 * 83.3vh);
+        width: calc(430 / 540 * 37.5vw);
+        padding: calc(14 / 750 * 83.3vh);
         margin-left: auto;
         margin-right: auto;
-        margin-bottom: 5cqi;
         border-radius: 2cqi;
         border: 0.1cqi solid #444CD1;
-        padding: 2cqi;
         background: #ffffff;
         color: #444CD1;
+        font: inherit;
         font-weight: 700;
-        font-size: 4cqi;
+        font-size: 24px;
         cursor: pointer;
 
         &:hover {
@@ -172,10 +200,9 @@ const SignUp = () => {
                     </Title>
 
                     <SignForm>
-                        <Header>
-                            Email Address
-                        </Header>
+                        <Header>Email Address</Header>
                         <Form>
+                            <EmailIcon className="icon" />
                             <input
                                 type="email"
                                 name="email"
@@ -187,10 +214,9 @@ const SignUp = () => {
                     </SignForm>
 
                     <SignForm>
-                        <Header>
-                            Password
-                        </Header>
+                        <Header>Password</Header>
                         <Form>
+                            <LockIcon className="icon" />
                             <input
                                 type="password"
                                 name="password"
