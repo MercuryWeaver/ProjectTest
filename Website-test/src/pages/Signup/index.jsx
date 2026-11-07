@@ -1,8 +1,8 @@
 import React, { useState } from "react";
-import LockIcon from '../assets/icons/figma-aset/mdi_lock.svg?react';
-import EmailIcon from '../assets/icons/figma-aset/dashicons_email.svg?react';
+import LockIcon from '../../assets/icons/figma-aset/mdi_lock.svg?react';
+import EmailIcon from '../../assets/icons/figma-aset/dashicons_email.svg?react';
 import styled from "styled-components";
-import schoolbgdef from "../assets/ppdb.jpeg"
+import schoolbgdef from "../../assets/ppdb.jpeg"
 
 const Title = styled.div``;
 const SubTitle = styled.div``;

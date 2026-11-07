@@ -6,8 +6,8 @@ import {
     Route,
 } from "react-router-dom";
 import StudentHome from "./pages/StudentHome";
-import SignUp from "./pages/signup";
-import ForgotPage from "./pages/forgot";
+import SignUp from "./pages/Signup";
+import ForgotPage from "./pages/Signup/forgot";
 import SdHome from "./pages/StudentHome";
 
 function App() {

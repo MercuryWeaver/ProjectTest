@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import styled from "styled-components";
-import schoolbgdef from "../assets/ppdb.jpeg"
+import schoolbgdef from "../../assets/ppdb.jpeg"
 
 const Title = styled.div``;
 const SubTitle = styled.div``;
