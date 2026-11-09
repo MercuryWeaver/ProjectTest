@@ -7,7 +7,7 @@ import HomeIcon from '../../assets/icons/figma-aset/ant-design-home-filled-7.svg
 import UserIcon from '../../assets/icons/figma-aset/basil-user-solid-2.svg?react';
 
 import DashboardMenu from './Dashboard';
-import BiodataMenu from './Biodata';
+import BiodataMenu from '../Biodata';
 import JadwalMenu from './Schedule';
 import NilaiMenu from './Rapport';
 
