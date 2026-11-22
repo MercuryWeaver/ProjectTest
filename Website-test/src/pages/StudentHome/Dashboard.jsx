@@ -1,6 +1,7 @@
-import React, { useState } from "react";
-import Chart from '../StudentHome/chart';
+import React from "react";
 import styled, { css } from "styled-components";
+import Chart from '../StudentHome/chart';
+import InfiniteCarousel from './Components/InfiniteCaraousel';
 import GraphIcon from '../../assets/icons/figma-aset/bi-bar-chart-fill-1.svg?react';
 import CalendarIcon from '../../assets/icons/figma-aset/clarity-date-solid-4.svg?react';
 import CheckmarkIcon from '../../assets/icons/figma-aset/vector-13.svg?react';
@@ -24,12 +25,15 @@ const InfoJadwal = styled.div``;
 const Pengajar = styled.div``;
 const Graph = styled.div``;
 const FooterInfo = styled.div``;
-const DayChoiceRow = styled.div``;
-const DayButton = styled.div``;
 const ScheduleItem = styled.div``;
 const ScheduleButton = styled.div``;
 const TitleRow = styled.div``;
 const PengajarContainer = styled.div``;
+
+const CarouselWrapper = styled.div`
+    display: flex;
+    justify-content: center;
+`;
 
 const ReportGraph = styled.div`
     display: flex;
@@ -58,16 +62,14 @@ const ReportGraph = styled.div`
         padding: ${vw(16)};
         box-sizing: border-box;
     }
-    
 `;
-
 
 const ParentContainer = styled.div`
     font-family: "Poppins-Bold", sans-serif;
     display: flex;
     flex-direction: column;
     gap: ${vw(32)};
-`
+`;
 
 const MainContainer = styled.div`
     display: flex;
@@ -178,40 +180,10 @@ const Container1 = styled.div`
 
             & > ${TitleRow} {
                 ${iconStyles}
-                & > svg {
-                
-                }
 
                 & > ${Title} {
                     font-size: calc(20 / 1920 * 100cqi);
                     color: #0B1220;
-                }
-            }
-
-
-            & > ${DayChoiceRow} {
-                display: flex;
-                align-items: center;
-                margin-left: auto;
-                margin-right: auto;
-                gap: ${vw(10)};
-                width: ${vw(398)};
-                height: ${vw(36)};
-                overflow-x: auto;
-                overflow-y: hidden;
-                flex-wrap: nowrap;
-
-                scrollbar-width: none;
-                &::-webkit-scrollbar { display: none; }
-                
-                ${DayButton} {
-                    flex-shrink: 0;
-                    border-radius: ${vw(15)};
-                    width: ${vw(91)};
-                    height: ${vw(31)};
-                    background: linear-gradient(90deg, #93C5FD 0%, #2563EB 100%);
-                    color: #F7FBFF;
-                    border: 0;
                 }
             }
 
@@ -238,7 +210,6 @@ const Container1 = styled.div`
             }
         }
 
-
         & > ${Pengajar} {
             box-sizing: border-box;
             width: ${vw(490)};
@@ -259,12 +230,7 @@ const Container1 = styled.div`
                 border-radius: ${vw(15)} ${vw(15)} 0 0;
                 background: linear-gradient(90deg, #93C5FD 0%, #2563EB 100%);
             }
-            & > ${PengajarContainer} {
-            }
         }
-
-
-        
     }
 `;
 
@@ -286,52 +252,46 @@ const GradeGraphData = {
 };
 
 const GradeGraphOptions = {
-    plugins: {
-        legend: {display: false},
-    },
-
-    scales: { 
-        y: { 
-            min: 0, 
+    plugins: { legend: { display: false } },
+    scales: {
+        y: {
+            min: 0,
             max: 100,
-            afterFit: (scale) => {
-                scale.width = 45;
-            }
-        } 
+            afterFit: (scale) => { scale.width = 45; }
+        }
     },
 };
+
 const Time_Code = [
     {key: "A", Time: "7:30-8:30"},
     {key: "B", Time: "8:30-9:30"},
     {key: "C", Time: "10:30-11:30"},
     {key: "D", Time: "11:30-12:30"},
     {key: "E", Time: "13:30-14:30"},
-]
+];
 
 const Schedule_Days = [
-    {key: "Senin", Subjects: [{Time: "A", name: "SubjectName", teacher: "TeacherName"}, {Time: "B", name: "SubjectName", teacher: "TeacherName"}, {Time: "C", name: "SubjectName", teacher: "TeacherName"}, {Time: "D", name: "SubjectName", teacher: "TeacherName"}, {Time: "E", name: "SubjectName", teacher: "TeacherName"}, ]},
-    {key: "Selasa", Subjects: [{Time: "A", name: "SubjectName", teacher: "TeacherName"}, {Time: "B", name: "SubjectName", teacher: "TeacherName"}, {Time: "C", name: "SubjectName", teacher: "TeacherName"}, {Time: "D", name: "SubjectName", teacher: "TeacherName"}, {Time: "E", name: "SubjectName", teacher: "TeacherName"}, ]},
-    {key: "Rabu", Subjects: [{Time: "A", name: "SubjectName", teacher: "TeacherName"}, {Time: "B", name: "SubjectName", teacher: "TeacherName"}, {Time: "C", name: "SubjectName", teacher: "TeacherName"}, {Time: "D", name: "SubjectName", teacher: "TeacherName"}, {Time: "E", name: "SubjectName", teacher: "TeacherName"}, ]},
-    {key: "Kamis", Subjects: [{Time: "A", name: "SubjectName", teacher: "TeacherName"}, {Time: "B", name: "SubjectName", teacher: "TeacherName"}, {Time: "C", name: "SubjectName", teacher: "TeacherName"}, {Time: "D", name: "SubjectName", teacher: "TeacherName"}, {Time: "E", name: "SubjectName", teacher: "TeacherName"}, ]},
-    {key: "Jumat", Subjects: [{Time: "A", name: "SubjectName", teacher: "TeacherName"}, {Time: "B", name: "SubjectName", teacher: "TeacherName"}, {Time: "C", name: "SubjectName", teacher: "TeacherName"}, {Time: "D", name: "SubjectName", teacher: "TeacherName"}, {Time: "E", name: "SubjectName", teacher: "TeacherName"}, ]},
-]
+    {key: "Senin", Subjects: [{Time: "A", name: "SubjectName", teacher: "TeacherName"}, {Time: "B", name: "SubjectName", teacher: "TeacherName"}, {Time: "C", name: "SubjectName", teacher: "TeacherName"}, {Time: "D", name: "SubjectName", teacher: "TeacherName"}, {Time: "E", name: "SubjectName", teacher: "TeacherName"}]},
+    {key: "Selasa", Subjects: [{Time: "A", name: "SubjectName", teacher: "TeacherName"}, {Time: "B", name: "SubjectName", teacher: "TeacherName"}, {Time: "C", name: "SubjectName", teacher: "TeacherName"}, {Time: "D", name: "SubjectName", teacher: "TeacherName"}, {Time: "E", name: "SubjectName", teacher: "TeacherName"}]},
+    {key: "Rabu", Subjects: [{Time: "A", name: "SubjectName", teacher: "TeacherName"}, {Time: "B", name: "SubjectName", teacher: "TeacherName"}, {Time: "C", name: "SubjectName", teacher: "TeacherName"}, {Time: "D", name: "SubjectName", teacher: "TeacherName"}, {Time: "E", name: "SubjectName", teacher: "TeacherName"}]},
+    {key: "Kamis", Subjects: [{Time: "A", name: "SubjectName", teacher: "TeacherName"}, {Time: "B", name: "SubjectName", teacher: "TeacherName"}, {Time: "C", name: "SubjectName", teacher: "TeacherName"}, {Time: "D", name: "SubjectName", teacher: "TeacherName"}, {Time: "E", name: "SubjectName", teacher: "TeacherName"}]},
+    {key: "Jumat", Subjects: [{Time: "A", name: "SubjectName", teacher: "TeacherName"}, {Time: "B", name: "SubjectName", teacher: "TeacherName"}, {Time: "C", name: "SubjectName", teacher: "TeacherName"}, {Time: "D", name: "SubjectName", teacher: "TeacherName"}, {Time: "E", name: "SubjectName", teacher: "TeacherName"}]},
+];
 
 function getCurrentTimeAndDay() {
     const now = new Date();
-
     const days = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
-    const day = days[now.getDay()];   // 0 = Sunday, 1 = Monday, ...
-
+    const day = days[now.getDay()];
     const hours   = String(now.getHours()).padStart(2, "0");
     const minutes = String(now.getMinutes()).padStart(2, "0");
     const seconds = String(now.getSeconds()).padStart(2, "0");
 
     return {
-        day,                          // "Senin"
-        time: `${hours}:${minutes}`,  // "14:35"
+        day,
+        time: `${hours}:${minutes}`,
         timeWithSeconds: `${hours}:${minutes}:${seconds}`,
         date: now.toLocaleDateString("id-ID", {
-        day: "numeric", month: "long", year: "numeric"
+            day: "numeric", month: "long", year: "numeric"
         }),
         raw: now,
     };
@@ -348,7 +308,6 @@ function selectSubjectWithinHour(subjects) {
         if (!timeCode) return false;
 
         const [start, end] = timeCode.Time.split("-").map(s => s.trim());
-
         const toMinutes = (t) => {
             const [h, m] = t.split(":").map(Number);
             return h * 60 + m;
@@ -370,10 +329,7 @@ function getSubjectForDay() {
     }
 
     if (day === "Minggu" || day === "Sabtu") {
-        return {
-            DaySchedule: todayEntry.Subjects,
-            Selected: null,
-        };
+        return { DaySchedule: todayEntry.Subjects, Selected: null };
     }
 
     return {
@@ -382,14 +338,21 @@ function getSubjectForDay() {
     };
 }
 
-//debugging shit
 const { DaySchedule, Selected } = getSubjectForDay();
 console.log("=== Schedule for today ===", DaySchedule);
 console.log("=== Selected subject (current hour) ===", Selected);
 console.log("=== SelectedSubject variable ===", SelectedSubject);
 
+// ---------------------------------------------------------------------------
+// Carousel items derived from Schedule_Days
+// ---------------------------------------------------------------------------
+const DayCarouselItems = Schedule_Days.map((d) => ({
+    key: d.key,
+    label: d.key,
+}));
+
 const DashboardMenu = () => (
-    <ParentContainer>  
+    <ParentContainer>
         <WelcomeRow>
             <>
                 <Title>Selamat datang, {LoadedStudent}</Title>
@@ -397,39 +360,35 @@ const DashboardMenu = () => (
                 <Subtitle>Satu jam belajar hari ini adalah investasi besar untuk masa depanmu</Subtitle>
             </>
             <AttendButton></AttendButton>
-
         </WelcomeRow>
-        
 
         <MainContainer>
             <Container1>
                 <OverviewRow>
-                    {/* Kelas */}
                     <ViewContainer><Title>Kelas</Title><MainInfo></MainInfo></ViewContainer>
-
-                    {/* Semester */}
                     <ViewContainer><Title>Semester</Title><MainInfo></MainInfo><FooterInfo>ganti tahun ajaran</FooterInfo></ViewContainer>
-
-                    {/* Attendance */}
                     <ViewContainer><Title>Persentase Kehadiran</Title><MainInfo></MainInfo></ViewContainer>
                 </OverviewRow>
 
                 <JadwalPel>
                     <InfoJadwal>
                         <TitleRow><Title>Jadwal Pelajaran</Title></TitleRow>
-                        <DayChoiceRow>
-                            <DayButton>Senin</DayButton>
-                            <DayButton>Selasa</DayButton>
-                            <DayButton>Rabu</DayButton>
-                            <DayButton>Kamis</DayButton>
-                            <DayButton>Jumat</DayButton>
-                        </DayChoiceRow>
+                        <CarouselWrapper>
+                            <InfiniteCarousel
+                                items={DayCarouselItems}
+                                itemWidth={91}
+                                itemHeight={31}
+                                gap={10}
+                                trackWidth={398}
+                                trackHeight={36}
+                                borderRadius={15}
+                                fontSize={15}
+                            />
+                        </CarouselWrapper>
                     </InfoJadwal>
                     <Pengajar><Title>Pengajar</Title></Pengajar>
                 </JadwalPel>
             </Container1>
-            
-            
 
             <ReportGraph>
                 <Title>Nilai Semester</Title>
