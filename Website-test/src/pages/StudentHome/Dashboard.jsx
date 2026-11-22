@@ -1,140 +1,442 @@
 import React, { useState } from "react";
+import Chart from '../StudentHome/chart';
 import styled, { css } from "styled-components";
 import GraphIcon from '../../assets/icons/figma-aset/bi-bar-chart-fill-1.svg?react';
 import CalendarIcon from '../../assets/icons/figma-aset/clarity-date-solid-4.svg?react';
 import CheckmarkIcon from '../../assets/icons/figma-aset/vector-13.svg?react';
+import AmogusBanner from '../../assets/v2/AmogusBanner.png';
+
+const vw = (px) => `${(px / 1920) * 100}vw`;
+
+const iconStyles = css`
+    & > svg { flex-shrink: 0; box-sizing: border-box; color: inherit; }
+`;
 
 const Title = styled.div``;
+const MainInfo = styled.div``;
+const OverviewRow = styled.div``;
+const AttendButton = styled.div``;
+const ViewContainer = styled.div``;
 const Subtitle = styled.div``;
-const Stats = styled.div``;
-const StatsElem = styled.div``;
+const DateWelcome = styled.div``;
+const JadwalPel = styled.div``;
+const InfoJadwal = styled.div``;
+const Pengajar = styled.div``;
+const Graph = styled.div``;
+const FooterInfo = styled.div``;
+const DayChoiceRow = styled.div``;
+const DayButton = styled.div``;
+const ScheduleItem = styled.div``;
+const ScheduleButton = styled.div``;
+const TitleRow = styled.div``;
+const PengajarContainer = styled.div``;
 
-const LoadedStudent = 'john doe';
+const ReportGraph = styled.div`
+    display: flex;
+    flex-direction: column;
+    width: ${vw(490)};
+    height: ${vw(525)};
+    background: #FBFCFF;
+
+    & > ${Title} {
+        box-sizing: border-box;
+        padding-top: ${vw(29)};
+        padding-left: ${vw(40)};
+        font-size: calc(20 / 1920 * 100cqi);
+        text-align: left;
+        width: 100%;
+        height: ${vw(78)};
+        color: #FFFFFF;
+        border-radius: ${vw(15)} ${vw(15)} 0 0;
+        background: linear-gradient(90deg, #93C5FD 0%, #2563EB 100%);
+    }
+
+    & > ${Graph} {
+        flex: 1;
+        min-height: 0;
+        position: relative;
+        padding: ${vw(16)};
+        box-sizing: border-box;
+    }
+    
+`;
+
+
+const ParentContainer = styled.div`
+    font-family: "Poppins-Bold", sans-serif;
+    display: flex;
+    flex-direction: column;
+    gap: ${vw(32)};
+`
+
+const MainContainer = styled.div`
+    display: flex;
+    gap: ${vw(32)};
+    margin-left: ${vw(32)};
+    margin-right: ${vw(32)};
+`;
 
 const WelcomeRow = styled.div`
     display: flex;
     flex-direction: column;
-    width: calc(1075 / 1440 * 100vw);
-    height: calc(160 / 900 * 100%);
+    text-align: left;
+    line-height: normal;
+    letter-spacing: 0;
+    width: ${vw(1534)};
+    height: ${vw(247)};
+    margin-right: auto;
+    margin-left: auto;
+    border-radius: ${vw(15)};
+    padding-left: ${vw(30)};
     box-sizing: border-box;
-    flex-shrink: 0;
-    background: #202372;
-    border-radius: calc(15 / 1440 * 100vw);
-    margin: calc(20 / 900 * 100vh) auto 0;
-    padding-left: calc(35 / 1440 * 100vw);
-    padding-top: calc(40 / 900 * 100vh);
-    gap: calc(35 / 900 * 100vh);
+    gap: ${vw(15)};
+    overflow: hidden;
+
+    background:
+        url(${AmogusBanner}),
+        linear-gradient(90deg, #93C5FD 0%, #2563EB 100%);
+    background-position: right top;
+    background-repeat: no-repeat;
 
     & > ${Title} {
-        width: 100%;
-        text-align: left;
-        font-size: calc(36 / 1440 * 100cqi);
+        margin-top: ${vw(60)};
+        font-size: calc(48 / 1920 * 100cqi);
         font-weight: 700;
-        color: #ffffff;
+        color: #FBFCFF;
+        height: ${vw(60)};
+    }
+
+    & > ${DateWelcome} {
+        font-size: calc(24 / 1920 * 100cqi);
+        font-weight: 200;
+        color: #FBFCFF;
+        height: ${vw(30)};
     }
 
     & > ${Subtitle} {
-        width: 100%;
-        text-align: left;
-        font-size: calc(20 / 1440 * 100cqi);
-        font-weight: 500;
-        color: rgba(255, 255, 255, 0.45);
+        font-size: calc(24 / 1920 * 100cqi);
+        font-weight: 400;
+        color: #FBFCFF;
+        height: ${vw(30)};
     }
-`
+`;
 
-    
-
-const OverviewRow = styled.div`
-    width: 100%;
-    height: calc(160 / 900 * 100%);
+const Container1 = styled.div`
     display: flex;
-    flex-direction: row;
-    justify-content: center;
-    gap: calc(20 / 1440 * 100vw);
-    margin-top: calc(20 / 900 * 100vh);
+    flex-direction: column;
+    font-family: "Poppins-Bold", sans-serif;
+    line-height: normal;
+    letter-spacing: 0;
+    gap: ${vw(32)};
 
-    & > ${StatsElem} {
+    & > ${OverviewRow} {
         display: flex;
-        box-sizing: border-box;
-        flex-shrink: 0;
-        width: calc(345 / 1440 * 100vw);
-        height: 100%;
-        background: #ffffff;
-        border-radius: calc(15 / 1440 * 100vw);
-        flex-direction: row;
-        align-items: center;
+        gap: ${vw(32)};
 
-        & > svg {
-            flex-shrink: 0;
+        & > ${ViewContainer} {
+            background: #FBFCFF;
             box-sizing: border-box;
-            height: calc(80 / 900 * 100vh);
-            width: calc(80 / 1440 * 100vw);
-            border-radius: calc(15 / 1440 * 100vw);
-            margin-right: calc(20 / 1440 * 100vw);
-            margin-left: calc(30 / 1440 * 100vw);
-            padding: calc(11.45 / 1440 * 100vw);
-            color: #ffffff;
-            background: rgba(68, 76, 209, 0.35);
-        }
-
-        & > ${Stats} {
-            display: flex;
-            gap: calc(20 / 1440 * 100vw);
-            flex-direction: column;
-            height: 100%;
-            margin-top: calc(35 / 900 * 100vh);
-            margin-bottom: auto;
+            border-radius: ${vw(15)};
+            width: ${vw(316)};
+            height: ${vw(177)};
 
             & > ${Title} {
-                width: 100%;
+                font-size: calc(20 / 1920 * 100cqi);
+                margin-top: ${vw(23)};
+                margin-left: ${vw(41)};
                 text-align: left;
-                font-size: calc(24 / 1440 * 100cqi);
-                font-weight: 500;
-                color: rgba(32, 35, 114, 0.37);
+                color: #0B1220;
             }
 
-            & > ${Subtitle} {
-                width: 100%;
-                text-align: left;
-                font-size: calc(48 / 1440 * 100cqi);
+            & > ${MainInfo} {
+                font-size: calc(64 / 1920 * 100cqi);
+                color: #5280E6;
                 font-weight: 700;
-                color: #202372;
+            }
+
+            & > ${FooterInfo} {
+                font-size: calc(15 / 1920 * 100cqi);
+                color: #858990;
+                font-weight: 200;
+                text-align: left;
+                margin-left: ${vw(41)};
             }
         }
-    }   
-`
+    }
 
+    & > ${JadwalPel} {
+        display: flex;
+        gap: ${vw(32)};
+        & > ${InfoJadwal} {
+            box-sizing: border-box;
+            background: #FBFCFF;
+            display: flex;
+            flex-direction: column;
+            width: ${vw(490)};
+            height: ${vw(316)};
+            border-radius: ${vw(15)};
+
+            & > ${TitleRow} {
+                ${iconStyles}
+                & > svg {
+                
+                }
+
+                & > ${Title} {
+                    font-size: calc(20 / 1920 * 100cqi);
+                    color: #0B1220;
+                }
+            }
+
+
+            & > ${DayChoiceRow} {
+                display: flex;
+                align-items: center;
+                margin-left: auto;
+                margin-right: auto;
+                gap: ${vw(10)};
+                width: ${vw(398)};
+                height: ${vw(36)};
+                overflow-x: auto;
+                overflow-y: hidden;
+                flex-wrap: nowrap;
+
+                scrollbar-width: none;
+                &::-webkit-scrollbar { display: none; }
+                
+                ${DayButton} {
+                    flex-shrink: 0;
+                    border-radius: ${vw(15)};
+                    width: ${vw(91)};
+                    height: ${vw(31)};
+                    background: linear-gradient(90deg, #93C5FD 0%, #2563EB 100%);
+                    color: #F7FBFF;
+                    border: 0;
+                }
+            }
+
+            & > ${ScheduleItem} {
+                & > ${ScheduleButton} {
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    border-radius: ${vw(15)};
+                    background: #E4F0FE;
+                    color: #000000;
+                    font-size: calc(15 / 1920 * 100cqi);
+
+                    & > ${Title} {
+                        text-align: left;
+                        width: ${vw(104)};
+                    }
+
+                    & > ${Subtitle} {
+                        text-align: right;
+                        width: ${vw(254)};
+                    }
+                }
+            }
+        }
+
+
+        & > ${Pengajar} {
+            box-sizing: border-box;
+            width: ${vw(490)};
+            height: ${vw(317)};
+            display: flex;
+            background: #FBFCFF;
+            border-radius: ${vw(15)};
+
+            & > ${Title} {
+                box-sizing: border-box;
+                padding-top: ${vw(29)};
+                padding-left: ${vw(40)};
+                font-size: calc(20 / 1920 * 100cqi);
+                text-align: left;
+                width: 100%;
+                height: ${vw(83)};
+                color: #FFFFFF;
+                border-radius: ${vw(15)} ${vw(15)} 0 0;
+                background: linear-gradient(90deg, #93C5FD 0%, #2563EB 100%);
+            }
+            & > ${PengajarContainer} {
+            }
+        }
+
+
+        
+    }
+`;
+
+const LoadedStudent = 'xxxxxxxxxxxxxxxxx';
+var SelectedSubject = null;
+
+const GradeGraphData = {
+  labels: ['Smt1', 'Smt2', 'Smt3', 'Smt4', 'Smt5', 'Smt6'],
+  datasets: [
+    {
+      label: 'Grade',
+      data: [80, 95, 78, 79, 80, 82],
+      borderColor: '#706EE7',
+      backgroundColor: '#FFFFFF',
+      tension: 0,
+      fill: false,
+    },
+  ],
+};
+
+const GradeGraphOptions = {
+    plugins: {
+        legend: {display: false},
+    },
+
+    scales: { 
+        y: { 
+            min: 0, 
+            max: 100,
+            afterFit: (scale) => {
+                scale.width = 45;
+            }
+        } 
+    },
+};
+const Time_Code = [
+    {key: "A", Time: "7:30-8:30"},
+    {key: "B", Time: "8:30-9:30"},
+    {key: "C", Time: "10:30-11:30"},
+    {key: "D", Time: "11:30-12:30"},
+    {key: "E", Time: "13:30-14:30"},
+]
+
+const Schedule_Days = [
+    {key: "Senin", Subjects: [{Time: "A", name: "SubjectName", teacher: "TeacherName"}, {Time: "B", name: "SubjectName", teacher: "TeacherName"}, {Time: "C", name: "SubjectName", teacher: "TeacherName"}, {Time: "D", name: "SubjectName", teacher: "TeacherName"}, {Time: "E", name: "SubjectName", teacher: "TeacherName"}, ]},
+    {key: "Selasa", Subjects: [{Time: "A", name: "SubjectName", teacher: "TeacherName"}, {Time: "B", name: "SubjectName", teacher: "TeacherName"}, {Time: "C", name: "SubjectName", teacher: "TeacherName"}, {Time: "D", name: "SubjectName", teacher: "TeacherName"}, {Time: "E", name: "SubjectName", teacher: "TeacherName"}, ]},
+    {key: "Rabu", Subjects: [{Time: "A", name: "SubjectName", teacher: "TeacherName"}, {Time: "B", name: "SubjectName", teacher: "TeacherName"}, {Time: "C", name: "SubjectName", teacher: "TeacherName"}, {Time: "D", name: "SubjectName", teacher: "TeacherName"}, {Time: "E", name: "SubjectName", teacher: "TeacherName"}, ]},
+    {key: "Kamis", Subjects: [{Time: "A", name: "SubjectName", teacher: "TeacherName"}, {Time: "B", name: "SubjectName", teacher: "TeacherName"}, {Time: "C", name: "SubjectName", teacher: "TeacherName"}, {Time: "D", name: "SubjectName", teacher: "TeacherName"}, {Time: "E", name: "SubjectName", teacher: "TeacherName"}, ]},
+    {key: "Jumat", Subjects: [{Time: "A", name: "SubjectName", teacher: "TeacherName"}, {Time: "B", name: "SubjectName", teacher: "TeacherName"}, {Time: "C", name: "SubjectName", teacher: "TeacherName"}, {Time: "D", name: "SubjectName", teacher: "TeacherName"}, {Time: "E", name: "SubjectName", teacher: "TeacherName"}, ]},
+]
+
+function getCurrentTimeAndDay() {
+    const now = new Date();
+
+    const days = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+    const day = days[now.getDay()];   // 0 = Sunday, 1 = Monday, ...
+
+    const hours   = String(now.getHours()).padStart(2, "0");
+    const minutes = String(now.getMinutes()).padStart(2, "0");
+    const seconds = String(now.getSeconds()).padStart(2, "0");
+
+    return {
+        day,                          // "Senin"
+        time: `${hours}:${minutes}`,  // "14:35"
+        timeWithSeconds: `${hours}:${minutes}:${seconds}`,
+        date: now.toLocaleDateString("id-ID", {
+        day: "numeric", month: "long", year: "numeric"
+        }),
+        raw: now,
+    };
+}
+
+const { day, time, date } = getCurrentTimeAndDay();
+
+function selectSubjectWithinHour(subjects) {
+    const now = new Date();
+    const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
+    const found = subjects.find((subject) => {
+        const timeCode = Time_Code.find(t => t.key === subject.Time);
+        if (!timeCode) return false;
+
+        const [start, end] = timeCode.Time.split("-").map(s => s.trim());
+
+        const toMinutes = (t) => {
+            const [h, m] = t.split(":").map(Number);
+            return h * 60 + m;
+        };
+
+        return currentMinutes >= toMinutes(start) && currentMinutes < toMinutes(end);
+    }) ?? null;
+
+    SelectedSubject = found;
+    return found;
+}
+
+function getSubjectForDay() {
+    const todayKey = (day === "Minggu" || day === "Sabtu") ? "Senin" : day;
+    const todayEntry = Schedule_Days.find(d => d.key === todayKey);
+
+    if (!todayEntry) {
+        return { DaySchedule: [], Selected: null };
+    }
+
+    if (day === "Minggu" || day === "Sabtu") {
+        return {
+            DaySchedule: todayEntry.Subjects,
+            Selected: null,
+        };
+    }
+
+    return {
+        DaySchedule: todayEntry.Subjects,
+        Selected: selectSubjectWithinHour(todayEntry.Subjects),
+    };
+}
+
+//debugging shit
+const { DaySchedule, Selected } = getSubjectForDay();
+console.log("=== Schedule for today ===", DaySchedule);
+console.log("=== Selected subject (current hour) ===", Selected);
+console.log("=== SelectedSubject variable ===", SelectedSubject);
 
 const DashboardMenu = () => (
-    <>
+    <ParentContainer>  
         <WelcomeRow>
-            <Title>Selamat datang, "{LoadedStudent}"</Title>
-            <Subtitle>Berikut ringkasan aktivitas akademikmu</Subtitle>
+            <>
+                <Title>Selamat datang, {LoadedStudent}</Title>
+                <DateWelcome>{date}</DateWelcome>
+                <Subtitle>Satu jam belajar hari ini adalah investasi besar untuk masa depanmu</Subtitle>
+            </>
+            <AttendButton></AttendButton>
+
         </WelcomeRow>
-        <OverviewRow>
-            <StatsElem><GraphIcon className="icon" />
-                <Stats>
-                    <Title>Rata-Rata Nilai</Title>
-                    <Subtitle>90%</Subtitle>
-                </Stats>
-            </StatsElem>
+        
 
-            <StatsElem><CalendarIcon className="icon" />
-                <Stats>
-                    <Title style={{ color: 'rgba(32, 35, 114, 0.37)' }}>Jadwal Hari Ini</Title>
-                    <Subtitle style={{ fontSize: 'calc(32 / 1440 * 100cqi)' }}>4 Pelajaran</Subtitle>
-                </Stats>
-            </StatsElem>
+        <MainContainer>
+            <Container1>
+                <OverviewRow>
+                    {/* Kelas */}
+                    <ViewContainer><Title>Kelas</Title><MainInfo></MainInfo></ViewContainer>
 
-            <StatsElem>
-                <CheckmarkIcon className="icon" style={{ background: 'rgba(1, 235, 171, 0.3)' }} />
-                <Stats>
-                    <Title style={{ color: 'rgba(32, 35, 114, 0.37)' }}>Kehadiran</Title>
-                    <Subtitle style={{ color: '#00A779' }}>80%</Subtitle>
-                </Stats>
-            </StatsElem>
-        </OverviewRow>
-    </>
+                    {/* Semester */}
+                    <ViewContainer><Title>Semester</Title><MainInfo></MainInfo><FooterInfo>ganti tahun ajaran</FooterInfo></ViewContainer>
+
+                    {/* Attendance */}
+                    <ViewContainer><Title>Persentase Kehadiran</Title><MainInfo></MainInfo></ViewContainer>
+                </OverviewRow>
+
+                <JadwalPel>
+                    <InfoJadwal>
+                        <TitleRow><Title>Jadwal Pelajaran</Title></TitleRow>
+                        <DayChoiceRow>
+                            <DayButton>Senin</DayButton>
+                            <DayButton>Selasa</DayButton>
+                            <DayButton>Rabu</DayButton>
+                            <DayButton>Kamis</DayButton>
+                            <DayButton>Jumat</DayButton>
+                        </DayChoiceRow>
+                    </InfoJadwal>
+                    <Pengajar><Title>Pengajar</Title></Pengajar>
+                </JadwalPel>
+            </Container1>
+            
+            
+
+            <ReportGraph>
+                <Title>Nilai Semester</Title>
+                <Graph><Chart type="line" data={GradeGraphData} options={GradeGraphOptions} /></Graph>
+            </ReportGraph>
+        </MainContainer>
+    </ParentContainer>
 );
 
 export default DashboardMenu;
