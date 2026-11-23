@@ -9,7 +9,7 @@ import DashboardIcon from '../../assets/v2/cross-sqr.svg?react'
 
 import DashboardMenu from './Dashboard';
 import BiodataMenu from '../Biodata';
-import JadwalMenu from './Schedule';
+import KelasMenu from './Kelas';
 import NilaiMenu from './Rapport';
 import SandboxMenu from './blank';
 
@@ -169,7 +169,7 @@ const Main = styled.div`
 const MENUS = [
     { key: "Dashboard", Menu: DashboardMenu, Icon: DashboardIcon, iwidth: vw(23), iheight: vw(23) },
     { key: "Report",    Menu: NilaiMenu,     Icon: ReportIcon,    iwidth: vw(19), iheight: vw(24) },
-    { key: "Kelas",     Menu: JadwalMenu,    Icon: ClassIcon,     iwidth: vw(23), iheight: vw(21) },
+    { key: "Kelas",     Menu: KelasMenu,    Icon: ClassIcon,     iwidth: vw(23), iheight: vw(21) },
 ];
 
 const StudentHome = () => {

@@ -1,19 +1,26 @@
-import React from "react";
+import React, { useState } from "react";
 import styled, { css } from "styled-components";
 import Chart from '../StudentHome/chart';
 import InfiniteCarousel from './Components/InfiniteCaraousel';
-import GraphIcon from '../../assets/icons/figma-aset/bi-bar-chart-fill-1.svg?react';
-import CalendarIcon from '../../assets/icons/figma-aset/clarity-date-solid-4.svg?react';
-import CheckmarkIcon from '../../assets/icons/figma-aset/vector-13.svg?react';
+import BadAttendance from '../../assets/v2/Bad.svg?react';
+import GoodAttendance from '../../assets/v2/bi_emoji-smile-fill.svg?react';
 import AmogusBanner from '../../assets/v2/AmogusBanner.png';
+import CalendarIcon from '../../assets/v2/Calendar.svg?react';
 
 const vw = (px) => `${(px / 1920) * 100}vw`;
 
+const ScheduleList = styled.div``;
+const InfoHeader = styled.div``;
+const InfoData = styled.div``;
+const Semicolon = styled.div``;
+const Info = styled.div``;
+const ProfilePicture = styled.div``;
 const iconStyles = css`
     & > svg { flex-shrink: 0; box-sizing: border-box; color: inherit; }
 `;
 
 const Title = styled.div``;
+const PengajarInfo = styled.div``;
 const MainInfo = styled.div``;
 const OverviewRow = styled.div``;
 const AttendButton = styled.div``;
@@ -28,9 +35,10 @@ const FooterInfo = styled.div``;
 const ScheduleItem = styled.div``;
 const ScheduleButton = styled.div``;
 const TitleRow = styled.div``;
-const PengajarContainer = styled.div``;
 
-const CarouselWrapper = styled.div`
+const InfoContainer = styled.div``;
+
+const ScheduleCarousel = styled.div`
     display: flex;
     justify-content: center;
 `;
@@ -150,10 +158,26 @@ const Container1 = styled.div`
                 color: #0B1220;
             }
 
-            & > ${MainInfo} {
-                font-size: calc(64 / 1920 * 100cqi);
-                color: #5280E6;
-                font-weight: 700;
+            & > ${InfoContainer} {
+                display: flex;
+                align-items: center;
+                width: fit-content;
+                gap: ${vw(15)};
+                margin-left: auto;
+                margin-right: auto;
+                margin-top: ${vw(10)};
+
+                & > svg {
+                    width: ${vw(72)};
+                    height: ${vw(72)};
+                }
+
+                & > ${MainInfo} {
+                    font-size: calc(64 / 1920 * 100cqi);
+                    text-align: center;
+                    color: #5280E6;
+                    font-weight: 700;
+                }
             }
 
             & > ${FooterInfo} {
@@ -177,9 +201,24 @@ const Container1 = styled.div`
             width: ${vw(490)};
             height: ${vw(316)};
             border-radius: ${vw(15)};
+            gap: ${vw(13)};
+            overflow: hidden;
 
             & > ${TitleRow} {
                 ${iconStyles}
+                display: flex;
+                gap: ${vw(13)};
+                font-weight: 400;
+                margin-top: ${vw(16)};
+                margin-left: ${vw(44)};
+                align-items: center;
+                flex-shrink: 0;
+
+                & > svg {
+                    fill: #2563EB;
+                    width: ${vw(50)};
+                    height: ${vw(50)};
+                }
 
                 & > ${Title} {
                     font-size: calc(20 / 1920 * 100cqi);
@@ -187,7 +226,19 @@ const Container1 = styled.div`
                 }
             }
 
-            & > ${ScheduleItem} {
+            & > ${ScheduleList} {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: ${vw(10)};
+                flex: 1;
+                min-height: 0;
+                overflow-y: auto;
+                padding-bottom: ${vw(16)};
+
+                scrollbar-width: none;
+                &::-webkit-scrollbar { display: none; }
+
                 & > ${ScheduleButton} {
                     display: flex;
                     justify-content: center;
@@ -196,6 +247,9 @@ const Container1 = styled.div`
                     background: #E4F0FE;
                     color: #000000;
                     font-size: calc(15 / 1920 * 100cqi);
+                    width: ${vw(398)};
+                    height: ${vw(40)};
+                    flex-shrink: 0;
 
                     & > ${Title} {
                         text-align: left;
@@ -211,10 +265,12 @@ const Container1 = styled.div`
         }
 
         & > ${Pengajar} {
+            display: flex;
+            flex-direction: column;
             box-sizing: border-box;
             width: ${vw(490)};
             height: ${vw(317)};
-            display: flex;
+            gap: ${vw(30)};
             background: #FBFCFF;
             border-radius: ${vw(15)};
 
@@ -230,12 +286,56 @@ const Container1 = styled.div`
                 border-radius: ${vw(15)} ${vw(15)} 0 0;
                 background: linear-gradient(90deg, #93C5FD 0%, #2563EB 100%);
             }
+
+            & > ${PengajarInfo} {
+                display: flex;
+                gap: ${vw(28)};
+                margin-left: ${vw(29)};
+                & > ${ProfilePicture} {
+                    box-sizing: border-box;
+                    width: ${vw(122)};
+                    height: ${vw(160)};
+                    border-radius: ${vw(15)};
+                    background: #ff0000;
+                    flex-shrink: 0;
+                }
+
+                & > ${Info} {
+                        font-size: calc(15 / 1920 * 100cqi);
+                        color: #0B1220;
+                        flex: 1;
+                        min-width: 0;
+                        display: grid;
+                        grid-template-columns: ${vw(50)} ${vw(1)} auto;
+                        column-gap: ${vw(8)};
+                        row-gap: ${vw(10)};
+                        align-content: start;
+                        align-items: center;
+                    
+                    & > ${InfoHeader} {
+                        text-align: left;
+                    }
+
+                    & > ${Semicolon} {
+
+                    }
+
+                    & > ${InfoData} {
+                        text-align: left;
+                    }
+                }
+            }
         }
     }
 `;
 
 const LoadedStudent = 'xxxxxxxxxxxxxxxxx';
 var SelectedSubject = null;
+var Semester = 1;
+var Kelas = "XI IPA 3";
+const DaysAttended = 77;
+const Alldays = 100;
+var AttendancePercentage = 0;
 
 const GradeGraphData = {
   labels: ['Smt1', 'Smt2', 'Smt3', 'Smt4', 'Smt5', 'Smt6'],
@@ -338,64 +438,112 @@ function getSubjectForDay() {
     };
 }
 
+function getAttendanceIcon() {
+    const percentage = Alldays > 0 ? (DaysAttended / Alldays) * 100 : 0;
+    AttendancePercentage = percentage;
+    if (percentage >= 75) {
+        return GoodAttendance;
+    }
+    return BadAttendance;
+}
+
+const AttendanceIcon = getAttendanceIcon();
+
 const { DaySchedule, Selected } = getSubjectForDay();
 console.log("=== Schedule for today ===", DaySchedule);
 console.log("=== Selected subject (current hour) ===", Selected);
 console.log("=== SelectedSubject variable ===", SelectedSubject);
 
-// ---------------------------------------------------------------------------
-// Carousel items derived from Schedule_Days
-// ---------------------------------------------------------------------------
 const DayCarouselItems = Schedule_Days.map((d) => ({
     key: d.key,
     label: d.key,
 }));
 
-const DashboardMenu = () => (
-    <ParentContainer>
-        <WelcomeRow>
-            <>
-                <Title>Selamat datang, {LoadedStudent}</Title>
-                <DateWelcome>{date}</DateWelcome>
-                <Subtitle>Satu jam belajar hari ini adalah investasi besar untuk masa depanmu</Subtitle>
-            </>
-            <AttendButton></AttendButton>
-        </WelcomeRow>
+const defaultSelectedDay =
+    (day === "Minggu" || day === "Sabtu") ? "Senin" : day;
 
-        <MainContainer>
-            <Container1>
-                <OverviewRow>
-                    <ViewContainer><Title>Kelas</Title><MainInfo></MainInfo></ViewContainer>
-                    <ViewContainer><Title>Semester</Title><MainInfo></MainInfo><FooterInfo>ganti tahun ajaran</FooterInfo></ViewContainer>
-                    <ViewContainer><Title>Persentase Kehadiran</Title><MainInfo></MainInfo></ViewContainer>
-                </OverviewRow>
+const DashboardMenu = () => {
+    const [selectedDay, setSelectedDay] = useState(defaultSelectedDay);
 
-                <JadwalPel>
-                    <InfoJadwal>
-                        <TitleRow><Title>Jadwal Pelajaran</Title></TitleRow>
-                        <CarouselWrapper>
-                            <InfiniteCarousel
-                                items={DayCarouselItems}
-                                itemWidth={91}
-                                itemHeight={31}
-                                gap={10}
-                                trackWidth={398}
-                                trackHeight={36}
-                                borderRadius={15}
-                                fontSize={15}
-                            />
-                        </CarouselWrapper>
-                    </InfoJadwal>
-                    <Pengajar><Title>Pengajar</Title></Pengajar>
-                </JadwalPel>
-            </Container1>
+    const selectedDayEntry = Schedule_Days.find(d => d.key === selectedDay);
+    const selectedDaySubjects = selectedDayEntry?.Subjects ?? [];
 
-            <ReportGraph>
-                <Title>Nilai Semester</Title>
-                <Graph><Chart type="line" data={GradeGraphData} options={GradeGraphOptions} /></Graph>
-            </ReportGraph>
-        </MainContainer>
-    </ParentContainer>
-);
+    return (
+        <ParentContainer>
+            <WelcomeRow>
+                <>
+                    <Title>Selamat datang, {LoadedStudent}</Title>
+                    <DateWelcome>{date}</DateWelcome>
+                    <Subtitle>Satu jam belajar hari ini adalah investasi besar untuk masa depanmu</Subtitle>
+                </>
+                <AttendButton></AttendButton>
+            </WelcomeRow>
+
+            <MainContainer>
+                <Container1>
+                    <OverviewRow>
+                        <ViewContainer><Title>Kelas</Title><InfoContainer><MainInfo style={{ fontSize: vw(48) }}>{Kelas}</MainInfo></InfoContainer></ViewContainer>
+                        <ViewContainer><Title>Semester</Title><InfoContainer><MainInfo>{Semester}</MainInfo></InfoContainer><FooterInfo>ganti tahun ajaran</FooterInfo></ViewContainer>
+                        <ViewContainer>
+                            <Title>Persentase Kehadiran</Title>
+                            <InfoContainer>
+                                <AttendanceIcon />
+                                <MainInfo>{AttendancePercentage}%</MainInfo>
+                            </InfoContainer>
+                        </ViewContainer>
+                    </OverviewRow>
+
+                    <JadwalPel>
+                        <InfoJadwal>
+                            <TitleRow><CalendarIcon/><Title>Jadwal Pelajaran</Title></TitleRow>
+                            <ScheduleCarousel>
+                                <InfiniteCarousel
+                                    items={DayCarouselItems}
+                                    itemWidth={91}
+                                    itemHeight={31}
+                                    gap={10}
+                                    trackWidth={398}
+                                    trackHeight={36}
+                                    borderRadius={15}
+                                    fontSize={15}
+                                    selectedKey={selectedDay}
+                                    onSelect={setSelectedDay}
+                                />
+                            </ScheduleCarousel>
+                            <ScheduleList>
+                                {selectedDaySubjects.map((subject, i) => (
+                                    <ScheduleButton key={i}>
+                                        <Title>{Time_Code.find(t => t.key === subject.Time)?.Time ?? subject.Time}</Title>
+                                        <Subtitle>
+                                            {subject.name}
+                                        </Subtitle>
+                                    </ScheduleButton>
+                                ))}
+                            </ScheduleList>
+                        </InfoJadwal>
+                        <Pengajar>
+                            <Title>Pengajar</Title>
+                            <PengajarInfo>
+                                <ProfilePicture></ProfilePicture>
+                                <Info>
+                                    <InfoHeader>Mapel</InfoHeader><Semicolon>:</Semicolon><InfoData>SubjectName</InfoData>
+                                    <InfoHeader>Nama</InfoHeader><Semicolon>:</Semicolon><InfoData>Orang</InfoData>
+                                    <InfoHeader>NIDN</InfoHeader><Semicolon>:</Semicolon><InfoData>252525252</InfoData>
+                                    <InfoHeader>No. Telpon</InfoHeader><Semicolon>:</Semicolon><InfoData>0820000000</InfoData>
+                                    <InfoHeader>Waktu</InfoHeader><Semicolon>:</Semicolon><InfoData>07.30-08.40</InfoData>
+                                </Info>
+                            </PengajarInfo>
+                        </Pengajar>
+                    </JadwalPel>
+                </Container1>
+
+                <ReportGraph>
+                    <Title>Nilai Semester</Title>
+                    <Graph><Chart type="line" data={GradeGraphData} options={GradeGraphOptions} /></Graph>
+                </ReportGraph>
+            </MainContainer>
+        </ParentContainer>
+    );
+};
 
 export default DashboardMenu;
