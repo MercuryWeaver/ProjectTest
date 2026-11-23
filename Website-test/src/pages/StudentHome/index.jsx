@@ -20,6 +20,7 @@ const ProfilePicture = styled.div``;
 const vw = (px) => `${(px / 1920) * 100}vw`;
 
 const MenuTitle = styled.div`
+    box-sizing: border-box;
     display: flex;
     align-items: center;
     background: linear-gradient(
@@ -109,7 +110,7 @@ const LogoRow = styled.div`
         background-clip: text;
         color: transparent;
         font-family: 'Poppins', sans-serif;
-        font-size: 32px;
+        font-size: calc(32 / 1920 * 100cqi);
         font-weight: 700;
         letter-spacing: 0;
         line-height: normal;

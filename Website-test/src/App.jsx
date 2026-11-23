@@ -12,6 +12,7 @@ import {
 import SignUp from "./pages/Signup";
 import ForgotPage from "./pages/Signup/forgot";
 import SdHome from "./pages/StudentHome";
+import THome from "./pages/TeacherHome";
 import Biodata from "./pages/Biodata";
 import BiodataEdit from "./pages/Biodata/Edit";
 
@@ -35,6 +36,7 @@ function App() {
                 </Route>
                 <Route path="/Sign-Up" element={<SignUp />} /> */}
                 <Route path="/Home-Siswa" element={<SdHome />}/>
+                <Route path="/Home-Teacher" element={<THome />}/>
                 {/* <Route path="/sign-up/forgot" element={<ForgotPage />} /> */}
                 {/* <Route path="/Home-Siswa/Biodata" element={<Biodata />} />
                 <Route path="/Home-Siswa/Biodata/Edit" element={<BiodataEdit />} /> */}

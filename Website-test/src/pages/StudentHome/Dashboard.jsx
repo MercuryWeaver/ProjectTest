@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import styled, { css } from "styled-components";
 import Chart from '../StudentHome/chart';
-import InfiniteCarousel from './Components/InfiniteCaraousel';
+import InfiniteCarousel from '../../components/InfiniteCaraousel';
 import BadAttendance from '../../assets/v2/Bad.svg?react';
 import GoodAttendance from '../../assets/v2/bi_emoji-smile-fill.svg?react';
 import AmogusBanner from '../../assets/v2/AmogusBanner.png';
@@ -231,9 +231,10 @@ const Container1 = styled.div`
                 flex-direction: column;
                 align-items: center;
                 gap: ${vw(10)};
-                flex: 1;
+                height: ${vw(155)};
                 min-height: 0;
                 overflow-y: auto;
+                overflow-x: hidden;
                 padding-bottom: ${vw(16)};
 
                 scrollbar-width: none;
