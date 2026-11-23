@@ -180,7 +180,7 @@ const StudentList = styled.div`
         box-sizing: border-box;
         border-radius: ${vw(15)};
         background: linear-gradient(90deg, #2563EB 12%, #93C5FD 45%, #2563EB 82%);
-        grid-template-columns: ${vw(125)} ${vw(832)} ${vw(92)} 1fr;
+        grid-template-columns: ${vw(408)} ${vw(550)} ${vw(95)} 1fr;
         width: 100%;
         height: ${vw(52)};
         margin-top: ${vw(25)};
