@@ -10,7 +10,7 @@ import DashboardIcon from '../../assets/v2/cross-sqr.svg?react'
 import DashboardMenu from './Dashboard';
 import BiodataMenu from '../Biodata';
 import KelasMenu from './Kelas';
-import NilaiMenu from './Rapport';
+import NilaiMenu from './Report';
 import SandboxMenu from './blank';
 
 
