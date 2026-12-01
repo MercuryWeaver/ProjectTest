@@ -5,7 +5,11 @@ import SinglePerson from '../../../assets/icons/SinglePerson.svg?react';
 import TwoPeople from '../../../assets/icons/2People.svg?react';
 import StackedBooks from '../../../assets/icons/StackedBooks.svg?react';
 
-export default function KelasOverviewMenu() {
+export default function KelasOverviewMenu(data, loading, error) {
+    if (loading) return <p>Loading...</p>;
+    if (error) return <p>Error: {error.message}</p>;
+    if (!data) return <Navigate to="/Ooops" replace />;
+    
     const [Typing, setTyping] = useState(false);
     const inputRef = useRef(null);
     const [Query, setQuery] = useState('');

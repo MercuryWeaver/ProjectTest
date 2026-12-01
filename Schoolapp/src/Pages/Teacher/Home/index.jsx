@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import api from "../../../api/SchoolApi";
 import ReportIcon from '../../../assets/icons/report.svg?react'
 import ClassIcon from '../../../assets/icons/community.svg?react'
 import HatIcon from '../../../assets/icons/hat.svg?react'
@@ -17,11 +18,31 @@ const MENUS = [
 
 const STORAGE_KEY = 'sdhome:menu';
 
+export async function getStudentDashboard() {
+  const response = await api.get("/student/me/dashboard");
+  return response.data;
+}
+
+export async function getStudentReport() {
+  const response = await api.get("/student/me/report");
+  return response.data;
+}
+
+export async function getStudentClass() {
+  const response = await api.get("/student/me/class");
+  return response.data;
+}
+
 export default function THome() {
     const [CurrentMenu, SetSelected] = useState(() => {
         const saved = localStorage.getItem(STORAGE_KEY);
         return MENUS.some(m => m.key === saved) ? saved : 'Dashboard';
     });
+
+    // ✅ added the state the effect was already using
+    const [MenuData, setMenuData] = useState(null);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState(null);
 
     const selectMenu = (key) => {
         SetSelected(key);
@@ -29,6 +50,33 @@ export default function THome() {
     };
 
     const { Menu } = MENUS.find(m => m.key === CurrentMenu) ?? MENUS[0];
+
+    useEffect(() => {
+        let cancelled = false;
+        async function load() {
+            setLoading(true);
+            setError(null);
+            try {
+                let data;
+                if (CurrentMenu === "Dashboard") {
+                    data = await getStudentDashboard();
+                } else if (CurrentMenu === "Nilai") {
+                    data = await getStudentReport();
+                } else if (CurrentMenu === "Kelas") {
+                    data = await getStudentClass();
+                }
+                if (!cancelled) setMenuData(data);
+            } catch (err) {
+                if (!cancelled) setError(err);
+            } finally {
+                if (!cancelled) setLoading(false);
+            }
+        }
+        load();
+        return () => { cancelled = true; };
+    }, [CurrentMenu]);
+
+    const menuProps = { data: MenuData, loading, error };
 
     return (
         <div className="h-screen w-screen flex-row flex">
@@ -59,7 +107,7 @@ export default function THome() {
                     <p className='font-bold text-[28px] text-sickly-blue ml-11.5'>{CurrentMenu}</p>
                     <div className='rounded-full bg-sickly-blue w-13.75 h-13.75 ml-auto mr-15'></div>
                 </div>
-                <Menu/>
+                <Menu {...menuProps}/>
             </div>
         </div>
     );

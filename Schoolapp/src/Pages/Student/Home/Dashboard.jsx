@@ -5,30 +5,22 @@ import GoodAttendance from '../../../assets/icons/bi_emoji-smile-fill.svg?react'
 import Calendar from '../../../assets/icons/Calendar.svg?react';
 import Carousel from '../../../Components/infcarousel';
 import Amogus from '../../../assets/icons/AmogusBanner.png';
+import { Navigate } from "react-router-dom";
 import React, { useEffectEvent, useEffect, useState } from 'react';
 
-export default function ReportMenu() {
-    useEffect(() => {
-        fetch("http://100.127.170.35:8000")
-            .then((res) => res.json())
-            .then((json) => {
-                setItems(json);
-                setDataIsLoaded(true);
-            });
-    }, []);
-    var CurrentUser = "Paramartha";
-    var CurrentKelas = 'XI IPA3';
-    var KehadiranTotal = 100;
-    var KehadiranHadir = 80;
-    var CurrentSemester = "1";
+export default function ReportMenu({ data, loading, error }) {
+    if (loading) return <p>Loading...</p>;
+    if (error) return <p>Error: {error.message}</p>;
+    if (!data) return <Navigate to="/Ooops" replace />;
+
     var TahunAjaran = "2026/2027";
 
     const GradeGraphData = {
-    labels: ['Smt1', 'Smt2', 'Smt3', 'Smt4', 'Smt5', 'Smt6'],
+    labels: data["report_summary"].map((_, index) => `Smt${index + 1}`),
     datasets: [
         {
         label: 'Grade',
-        data: [80, 95, 78, 79, 80, 82],
+        data: data["report_summary"],
         borderColor: '#706EE7',
         backgroundColor: '#FFFFFF',
         tension: 0,
@@ -136,8 +128,7 @@ export default function ReportMenu() {
 
     const [SelectedDaySchedule, setSelectedDaySchedule] = useState(getSubjectForDay().Selected);
     console.log(getSubjectForDay())
-    const [hadir, setHadir] = useState(KehadiranHadir);
-    const [total, setTotal] = useState(KehadiranTotal);
+    const [hadir, setHadir] = useState(data["attendance_presentation"]);
 
     const DayCarouselItems = Schedule_Days.map((d, i) => {
         const isActive = i === activeIndex;
@@ -157,14 +148,12 @@ export default function ReportMenu() {
 
     useEffect(() => {
         const timer = setInterval(() => {
-            setHadir(KehadiranHadir);   // read the module vars fresh each tick
-            setTotal(KehadiranTotal);
+            setHadir(data["attendance_presentation"]);
         }, 1000);
         return () => clearInterval(timer);
     }, []);
 
-    const isGood = total > 0 && hadir / total > 0.75;
-    const percent = total > 0 ? (hadir / total * 100).toFixed(0) : 0;
+    const isGood = hadir === 0 || hadir >= 75 ? true : false;
 
     console.log(Time_Code.find(t => t.key === selectedDaySubjects.Time)?.Time);
     console.log(Time_Code.find(t => t.key === selectedDaySubjects.Time)?.Time);
@@ -176,7 +165,7 @@ export default function ReportMenu() {
                     className='h-61.75 w-full text-98-white flex-col gap-3.75 flex rounded-[15px] pl-7.5 pt-15'
                     style={{backgroundImage: `url(${Amogus}), linear-gradient(to right, var(--color-light-blue), var(--color-deep-blue))`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 0, 0 0'}}
                 >
-                    <p className=' font-bold text-5xl'>Selamat Datang, {CurrentUser}</p>
+                    <p className=' font-bold text-5xl'>Selamat Datang, {data["student"]["name"]}</p>
                     <p className=' font-extralight text-2xl'>{date}</p>
                     <p className='font-normal text-2xl'>Satu jam belajar hari ini adalah investasi besar untuk masa depanmu</p>
                 </div>
@@ -188,11 +177,11 @@ export default function ReportMenu() {
                     <div className='flex flex-row gap-8'>
                         <div className='w-79 h-44.25 bg-98-white rounded-[15px] flex flex-col'>
                             <p className='text-coal-black font-normal text-[20px] mt-5.75 ml-10.5'>Kelas</p>
-                            <p className='text-lesser-blue font-bold text-5xl w-full text-center mt-7.5 h-14.5'>{CurrentKelas}</p>
+                            <p className='text-lesser-blue font-bold text-5xl w-full text-center mt-7.5 h-14.5'>{data["class_name"]}</p>
                         </div>
                         <div className='w-79 h-44.25 bg-98-white rounded-[15px] flex flex-col'>
                             <p className='text-coal-black font-normal text-[20px] mt-5.25 ml-4.75'>Semester</p>
-                            <p className='text-lesser-blue font-bold text-[64px] w-full text-center mt-4.75 h-15 leading-none'>{CurrentSemester}</p>
+                            <p className='text-lesser-blue font-bold text-[64px] w-full text-center mt-4.75 h-15 leading-none'>{data["class_name"]}</p>
                             <p className='text-[15px] font-extralight text-ash-grey h-7.5 ml-4.75 mb-1.5 mt-auto'>Tahun Ajaran {TahunAjaran}</p>
                         </div>
                         <div className='w-79 h-44.25 bg-98-white rounded-[15px] flex flex-col'>
@@ -203,7 +192,7 @@ export default function ReportMenu() {
                                     boxClassName="ml-9.25 size-[72px]"
                                     iconClassName="size-[72px]"
                                 />
-                                <p className='text-lesser-blue font-bold text-[64px] w-50 h-15 ml-auto mt-1.25 mr-4.5 text-center leading-none '>{percent}%</p>
+                                <p className='text-lesser-blue font-bold text-[64px] w-50 h-15 ml-auto mt-1.25 mr-4.5 text-center leading-none '>{hadir === 0 ? 100 : hadir}%</p>
                             </div>
                         </div>
                     </div>

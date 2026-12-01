@@ -4,7 +4,11 @@ import FolderWriteIcon from '../../../assets/icons/GraphFile.svg?react';
 import ArrowDownThin from '../../../assets/icons/ArrowDownThin.svg?react';
 import { useState } from 'react';
 
-export default function ReportMenu() {
+export default function ReportMenu(data, loading, error) {
+  if (loading) return <p>Loading...</p>;
+  if (error) return <p>Error: {error.message}</p>;
+  if (!data) return <Navigate to="/Ooops" replace />;
+
   const [XpanDrop, setXpanDrop] = useState(false);
   const [Filter, setFilter] = useState(null);
 
