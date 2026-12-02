@@ -3,25 +3,26 @@ import DownloadIcon from '../../../assets/icons/FolderDown.svg?react';
 import FolderWriteIcon from '../../../assets/icons/GraphFile.svg?react';
 import ArrowDownThin from '../../../assets/icons/ArrowDownThin.svg?react';
 import { useState } from 'react';
+import { useNavigate, Navigate } from "react-router-dom";
 
-export default function ReportMenu(data, loading, error) {
+export default function ReportMenu({data, loading, error}) {
+  const [XpanDrop, setXpanDrop] = useState(false);
+  const [Filter, setFilter] = useState(null);
+  const navigate = useNavigate();
+
   if (loading) return <p>Loading...</p>;
   if (error) return <p>Error: {error.message}</p>;
   if (!data) return <Navigate to="/Ooops" replace />;
 
-  const [XpanDrop, setXpanDrop] = useState(false);
-  const [Filter, setFilter] = useState(null);
-
-  const Reports = [
-    { Semester: 1, Year: '2020/2021' },
-    { Semester: 2, Year: '2020/2021' },
-    { Semester: 3, Year: '2021/2022' },
-    { Semester: 4, Year: '2021/2022' },
-    { Semester: 5, Year: '2022/2023' },
-    { Semester: 6, Year: '2022/2023' },
-  ];
-
+  const Reports = (data.report_summary ?? []).filter(r => r.is_complete).map(r => ({ Semester: r.semester, Year: r.academic_year }));
   const years = [...new Set(Reports.map(r => r.Year))];
+
+  function ToReportPrintView(acad_year, semester){
+    if (!data?.student?.nis) return <Navigate to="/Ooops" replace />;
+    const NewURL = `/Report?nis=${data?.student?.nis}&academic_year=${encodeURIComponent(acad_year)}&semester=${encodeURIComponent(semester)}`
+    console.log(NewURL);
+    navigate(NewURL);
+  }
 
   const AvailableFilter = (
     <div className="flex flex-col">
@@ -64,7 +65,10 @@ export default function ReportMenu(data, loading, error) {
       <p className="font-light text-2xl text-lesser-blue ml-21.75">
         Rapot Semester {r.Semester}
       </p>
-      <button className="hover:cursor-pointer mr-16.75 ml-auto">
+      <button 
+        className="hover:cursor-pointer mr-16.75 ml-auto"
+        onClick={() => ToReportPrintView(r.Year, r.Semester)}
+      >
         <Icon
           icon={DownloadIcon}
           boxClassName="size-12.5"

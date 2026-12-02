@@ -6,6 +6,7 @@ import Thome from "./Pages/Teacher/Home";
 import Login from "./Pages/UserAccess/Login";
 import RegisterPage from "./Pages/UserAccess/Register";
 import DidNotLoad from "./Pages/Ooops";
+import ReportPrint from "./Pages/Student/Report";
 
 export function ProtectedRoute({ roles }) {
   const token = localStorage.getItem("access_token");
@@ -52,6 +53,7 @@ export default function App() {
 
           <Route element={<ProtectedRoute roles={["student"]} />}>
             <Route path="/Home-Siswa" element={<SDhome />} />
+            <Route path="/Report" element={<ReportPrint />} />
           </Route>
 
           <Route element={<ProtectedRoute roles={["admin"]} />}>

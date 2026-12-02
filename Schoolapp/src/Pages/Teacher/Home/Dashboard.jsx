@@ -6,39 +6,10 @@ import User from '../../../assets/icons/SinglePerson.svg?react';
 import Calendar from '../../../assets/icons/Calendar.svg?react';
 import Carousel from '../../../Components/infcarousel';
 import Amogus from '../../../assets/icons/AmogusBanner.png';
-import React, { useEffectEvent, useEffect, useState } from 'react';
-
-var CurrentUser = "Paramartha";
-var CurrentKelas = 'XI IPA3';
-var KehadiranTotal = 100;
-var KehadiranHadir = 80;
-var CurrentSemester = "1";
-var TahunAjaran = "2026/2027";
-
-const GradeGraphData = {
-  labels: ['Smt1', 'Smt2', 'Smt3', 'Smt4', 'Smt5', 'Smt6'],
-  datasets: [
-    {
-      label: 'Grade',
-      data: [80, 95, 78, 79, 80, 82],
-      borderColor: '#706EE7',
-      backgroundColor: '#FFFFFF',
-      tension: 0,
-      fill: false,
-    },
-  ],
-};
-
-const GradeGraphOptions = {
-    plugins: { legend: { display: false } },
-    scales: {
-        y: {
-            min: 0,
-            max: 100,
-            afterFit: (scale) => { scale.width = 45; }
-        }
-    },
-};
+import React, { useEffect, useState } from 'react';
+import { Navigate } from 'react-router-dom';
+import { downloadPfp, downloadAllPfps, readCachedPfp } from '../../../utils/pfpCache';
+import placeholderimg from '../../../assets/Images/placeholder.png';
 
 const Time_Code = [
     {key: "A", Time: "7:30-8:30"},
@@ -48,26 +19,15 @@ const Time_Code = [
     {key: "E", Time: "13:30-14:30"},
 ];
 
-const Schedule_Days = [
-    {key: "Senin", Subjects: [{Time: "A", name: "SubjectName", teacher: "TeacherName"}, {Time: "B", name: "RR", teacher: "TeacherName"}, {Time: "C", name: "SubjectName", teacher: "TeacherName"}, {Time: "D", name: "SubjectName", teacher: "TeacherName"}, {Time: "E", name: "SubjectName", teacher: "TeacherName"}]},
-    {key: "Selasa", Subjects: [{Time: "A", name: "SubjectName", teacher: "TeacherName"}, {Time: "B", name: "TT", teacher: "TeacherName"}, {Time: "C", name: "SubjectName", teacher: "TeacherName"}, {Time: "D", name: "SubjectName", teacher: "TeacherName"}, {Time: "E", name: "SubjectName", teacher: "TeacherName"}]},
-    {key: "Rabu", Subjects: [{Time: "A", name: "SubjectName", teacher: "TeacherName"}, {Time: "B", name: "ZZ", teacher: "TeacherName"}, {Time: "C", name: "SubjectName", teacher: "TeacherName"}, {Time: "D", name: "SubjectName", teacher: "TeacherName"}, {Time: "E", name: "SubjectName", teacher: "TeacherName"}]},
-    {key: "Kamis", Subjects: [{Time: "A", name: "SubjectName", teacher: "TeacherName"}, {Time: "B", name: "BB", teacher: "TeacherName"}, {Time: "C", name: "SubjectName", teacher: "TeacherName"}, {Time: "D", name: "SubjectName", teacher: "TeacherName"}, {Time: "E", name: "SubjectName", teacher: "TeacherName"}]},
-    {key: "Jumat", Subjects: [{Time: "A", name: "SubjectName", teacher: "TeacherName"}, {Time: "B", name: "GG", teacher: "TeacherName"}, {Time: "C", name: "SubjectName", teacher: "TeacherName"}, {Time: "D", name: "SubjectName", teacher: "TeacherName"}, {Time: "E", name: "SubjectName", teacher: "TeacherName"}]},
-];
-
 function getCurrentTimeAndDay() {
     const now = new Date();
     const days = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
     const day = days[now.getDay()];
     const hours   = String(now.getHours()).padStart(2, "0");
     const minutes = String(now.getMinutes()).padStart(2, "0");
-    const seconds = String(now.getSeconds()).padStart(2, "0");
-
     return {
         day,
         time: `${hours}:${minutes}`,
-        timeWithSeconds: `${hours}:${minutes}:${seconds}`,
         date: now.toLocaleDateString("id-ID", {
             day: "numeric", month: "long", year: "numeric"
         }),
@@ -75,50 +35,31 @@ function getCurrentTimeAndDay() {
     };
 }
 
-const { day, time, date } = getCurrentTimeAndDay();
-
 function selectSubjectWithinHour(subjects = []) {
     const now = new Date();
     const currentMinutes = now.getHours() * 60 + now.getMinutes();
 
-    const found = subjects.find((subject) => {
+    return subjects.find((subject) => {
         const timeCode = Time_Code.find(t => t.key === subject.Time);
         if (!timeCode) return false;
-
         const [start, end] = timeCode.Time.split("-").map(s => s.trim());
         const toMinutes = (t) => {
             const [h, m] = t.split(":").map(Number);
             return h * 60 + m;
         };
-        console.log(currentMinutes +" "+ toMinutes(start) +" "+ toMinutes(end));
-
         return currentMinutes >= toMinutes(start) && currentMinutes < toMinutes(end);
     }) ?? null;
-
-    return found;
 }
 
-function getSubjectForDay() {
-    const todayKey = (day === "Minggu" || day === "Sabtu") ? "Senin" : day;
-    const todayEntry = Schedule_Days.find(d => d.key === todayKey);
+export default function ReportMenu({ data, loading, error }) {
+    if (loading) return <p>Loading...</p>;
+    if (error) return <p>Error: {error.message}</p>;
+    if (!data) return <Navigate to="/Ooops" replace />;
+    console.log(data);
+    const Schedule_Days = data.schedule ?? [];
+    const CurrentUser = data.teacher?.name ?? data.name ?? '';
+    const { day, date } = getCurrentTimeAndDay();
 
-    if (!todayEntry) {
-        return { DaySchedule: [], Selected: null };
-    }
-    
-    if (day === "Minggu" || day === "Sabtu") {
-        console.log("hi");
-        return { DaySchedule: todayEntry.Subjects, Selected: null };
-    }
-
-    return {
-        DaySchedule: todayEntry.Subjects,
-        Selected: selectSubjectWithinHour(todayEntry.Subjects),
-    };
-}
-
-
-export default function ReportMenu() {
     const defaultSelectedDay = (day === "Minggu" || day === "Sabtu") ? "Senin" : day;
     const defaultIdx = Math.max(0, Schedule_Days.findIndex(d => d.key === defaultSelectedDay));
 
@@ -128,10 +69,50 @@ export default function ReportMenu() {
     const selectedDayEntry = Schedule_Days.find(d => d.key === selectedDay);
     const selectedDaySubjects = selectedDayEntry?.Subjects ?? [];
 
-    const [SelectedDaySchedule, setSelectedDaySchedule] = useState(getSubjectForDay().Selected);
-    console.log(getSubjectForDay())
-    const [hadir, setHadir] = useState(KehadiranHadir);
-    const [total, setTotal] = useState(KehadiranTotal);
+    const [SelectedDaySchedule, setSelectedDaySchedule] = useState(() => {
+        const todayKey = (day === "Minggu" || day === "Sabtu") ? "Senin" : day;
+        const todayEntry = Schedule_Days.find(d => d.key === todayKey);
+        if (!todayEntry) return null;
+        if (day === "Minggu" || day === "Sabtu") return null;
+        return selectSubjectWithinHour(todayEntry.Subjects);
+    });
+
+    useEffect(() => {
+        const todayKey = (day === "Minggu" || day === "Sabtu") ? "Senin" : day;
+        const todayEntry = Schedule_Days.find(d => d.key === todayKey);
+        if (!todayEntry || day === "Minggu" || day === "Sabtu") {
+            setSelectedDaySchedule(null);
+            return;
+        }
+        setSelectedDaySchedule(selectSubjectWithinHour(todayEntry.Subjects));
+    }, [day, data]);
+
+    useEffect(() => {
+        const urls = (data.schedule ?? [])
+            .flatMap(d => d.Subjects ?? [])
+            .map(s => s?.teacher?.photo_profile)
+            .filter(Boolean);
+        downloadAllPfps(urls);
+        console.log(data);
+    }, [data]);
+
+    const [teacherPfp, setTeacherPfp] = useState(placeholderimg);
+    useEffect(() => {
+        let cancelled = false;
+        setTeacherPfp(placeholderimg); // default until proven otherwise
+        console.log(teacherPfp)
+        const url = SelectedDaySchedule?.teacher?.photo_profile;
+        if (!url) return; // no pfp → placeholder stays
+
+        const cached = readCachedPfp(`dashboard:${url}`);
+        if (cached) { console.log("🟢 CACHE HIT:", url); setTeacherPfp(cached); return; }
+
+        downloadPfp(url).then((dataUrl) => {
+            if (!cancelled) setTeacherPfp(dataUrl ?? placeholderimg);
+        });
+        return () => { cancelled = true; };
+        
+    }, [SelectedDaySchedule]);
 
     const DayCarouselItems = Schedule_Days.map((d, i) => {
         const isActive = i === activeIndex;
@@ -149,24 +130,10 @@ export default function ReportMenu() {
         );
     });
 
-    useEffect(() => {
-        const timer = setInterval(() => {
-            setHadir(KehadiranHadir);   // read the module vars fresh each tick
-            setTotal(KehadiranTotal);
-        }, 1000);
-        return () => clearInterval(timer);
-    }, []);
-
-    const isGood = total > 0 && hadir / total > 0.75;
-    const percent = total > 0 ? (hadir / total * 100).toFixed(0) : 0;
-
-    console.log(Time_Code.find(t => t.key === selectedDaySubjects.Time)?.Time);
-    console.log(Time_Code.find(t => t.key === selectedDaySubjects.Time)?.Time);
-
     return (
         <div className="w-383.5 h-full flex flex-col gap-8">
             <div className='flex flex-row'>
-                <div 
+                <div
                     className='h-61.75 w-full text-98-white flex-col gap-3.75 flex rounded-[15px] pl-7.5 pt-15'
                     style={{backgroundImage: `url(${Amogus}), linear-gradient(to right, var(--color-light-blue), var(--color-deep-blue))`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 0, 0 0'}}
                 >
@@ -190,7 +157,6 @@ export default function ReportMenu() {
                                 />
                                 <p className='text-lesser-blue font-bold text-[70px] h-15 leading-none  '>55</p>
                             </div>
-                            
                         </div>
                         <div className='w-90 h-44.25 bg-98-white rounded-[15px] flex flex-col'>
                             <p className='text-coal-black font-normal text-[20px] mt-5.25 ml-4.75'>Kelas</p>
@@ -202,7 +168,6 @@ export default function ReportMenu() {
                                 />
                                 <p className='text-lesser-blue font-bold text-[70px] h-15 leading-none mt-auto mb-4'>55</p>
                             </div>
-
                         </div>
                         <div className='w-90 h-44.25 bg-98-white rounded-[15px] flex flex-col'>
                             <p className='text-coal-black font-normal text-[20px] mt-5.25 ml-6.5'>Total Jam</p>
@@ -233,8 +198,8 @@ export default function ReportMenu() {
                                 <Icon icon={Calendar} boxClassName='ml-1 h-12.5 w-12.5' iconClassName='w-12.5 w-12.5'/>
                                 <p className='text-[20px] text-coal-black font-normal ml-3.25 self-center'>Jadwal Pelajaran</p>
                             </div>
-                            
-                            <Carousel   
+
+                            <Carousel
                                 slides={DayCarouselItems}
                                 SlideType={'Teacher'}
                                 CaroType={'Teacher'}
@@ -244,7 +209,7 @@ export default function ReportMenu() {
                                     setSelectedDay(Schedule_Days[i].key);
                                 }}
                             />
-                            
+
                             <div className='flex flex-col h-41.5 gap-2.5 mt-2.75 overflow-scroll'>
                                 {selectedDaySubjects.map((subject, i) => (
                                     <button
@@ -254,7 +219,7 @@ export default function ReportMenu() {
                                     onClick={() => setSelectedDaySchedule(subject)}
                                     >
                                         <p>{Time_Code.find(t => t.key === subject.Time)?.Time ?? subject.Time}</p>
-                                        <p className='text-left'>Kelas</p>
+                                        <p className='text-left'>{subject.class_name ?? 'Kelas'}</p>
                                         <p className='text-left'>{subject.name}</p>
                                     </button>
                                 ))}
@@ -265,13 +230,18 @@ export default function ReportMenu() {
                                 <p className='text-white font-bold text-[20px] ml-10 mt-5.75 h-7.5'>Kelas saat ini</p>
                             </div>
                             <div className='flex w-full mt-7.5 text-coal-black text-[15px] font-light'>
-                                <div className='ml-7.25 w-85 grid grid-cols-[0.75fr_0.1fr_2.15fr]'>
+                                <img
+                                    className='w-30.5 h-40 rounded-[15px] bg-red-800 ml-5 object-cover'
+                                    src={teacherPfp}
+                                    alt="Teacher"
+                                    onError={(e) => { e.currentTarget.src = placeholderimg; }}
+                                />
+                                <div className='ml-4 w-85 grid grid-cols-[0.75fr_0.1fr_2.15fr]'>
                                     <p>Mapel</p><p>:</p><p>{SelectedDaySchedule?.name ?? 'none'}</p>
-                                    <p>Kelas</p><p>:</p><p></p>
-                                    <p>Ruangan</p><p>:</p><p></p>
-                                    <p>Gedung</p><p>:</p><p></p>
+                                    <p>Kelas</p><p>:</p><p>{SelectedDaySchedule?.class_name ?? 'none'}</p>
+                                    <p>Ruangan</p><p>:</p><p>{SelectedDaySchedule?.room_name ?? 'none'}</p>
+                                    <p>Gedung</p><p>:</p><p>{SelectedDaySchedule?.building ?? 'none'}</p>
                                     <p>Waktu</p><p>:</p><p>{Time_Code.find(t => t.key === SelectedDaySchedule?.Time)?.Time ?? 'none'}</p>
-
                                 </div>
                             </div>
                         </div>

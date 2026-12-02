@@ -6,6 +6,9 @@
   --color-bluish-accent-white: #EFF6FF;
   --color-90-white: #E5E5E5;
 
+  --color-other-purple: #202372;
+  --color-deep-purple-blue: #1E3A8A;
+
   --color-deep-blue: #2563EB;
   --color-light-blue: #93C5FD;
   --color-sickly-blue: #5670A7; 
@@ -18,4 +21,4 @@
   --color-yes-green: #52E676;
   
   --font-poppins: "Poppins", sans-serif;
-} 
+}

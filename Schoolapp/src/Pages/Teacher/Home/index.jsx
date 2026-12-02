@@ -18,9 +18,14 @@ const MENUS = [
 
 const STORAGE_KEY = 'sdhome:menu';
 
-export async function getStudentDashboard() {
-  const response = await api.get("/student/me/dashboard");
-  return response.data;
+export async function getTeacherDashboard() {
+    const response = await api.get("/teacher/me/dashboard");
+
+    getCachedPfp(`dashboard:${pfpUrl}`, pfpUrl).catch((e) =>
+        console.warn("pfp cache failed", e)
+    );
+    
+    return response.data;
 }
 
 export async function getStudentReport() {
@@ -28,8 +33,8 @@ export async function getStudentReport() {
   return response.data;
 }
 
-export async function getStudentClass() {
-  const response = await api.get("/student/me/class");
+export async function getHomeroom() {
+  const response = await api.get("/teacher/me/homeroom");
   return response.data;
 }
 
@@ -39,9 +44,8 @@ export default function THome() {
         return MENUS.some(m => m.key === saved) ? saved : 'Dashboard';
     });
 
-    // ✅ added the state the effect was already using
     const [MenuData, setMenuData] = useState(null);
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
     const selectMenu = (key) => {
@@ -49,25 +53,28 @@ export default function THome() {
         localStorage.setItem(STORAGE_KEY, key);
     };
 
-    const { Menu } = MENUS.find(m => m.key === CurrentMenu) ?? MENUS[0];
 
     useEffect(() => {
         let cancelled = false;
         async function load() {
             setLoading(true);
             setError(null);
+            setMenuData(null);
             try {
                 let data;
                 if (CurrentMenu === "Dashboard") {
-                    data = await getStudentDashboard();
+                    data = await getTeacherDashboard();
                 } else if (CurrentMenu === "Nilai") {
                     data = await getStudentReport();
                 } else if (CurrentMenu === "Kelas") {
-                    data = await getStudentClass();
+                    data = await getHomeroom();
                 }
                 if (!cancelled) setMenuData(data);
             } catch (err) {
-                if (!cancelled) setError(err);
+                if (!cancelled) return;
+                let message = err
+                setError({ message });
+                navigate("/Ooops", { state: { message } }, { replace: true });
             } finally {
                 if (!cancelled) setLoading(false);
             }
@@ -76,7 +83,9 @@ export default function THome() {
         return () => { cancelled = true; };
     }, [CurrentMenu]);
 
-    const menuProps = { data: MenuData, loading, error };
+    const { Menu } = MENUS.find(m => m.key === CurrentMenu) ?? MENUS[0];
+    const headerPfpUrl = MenuData?.photo_profile ?? null;
+    const headerPfp = (headerPfpUrl && readCachedPfp(`dashboard:${headerPfpUrl}`)) ?? headerPfpUrl ?? placeholderimg;
 
     return (
         <div className="h-screen w-screen flex-row flex">
@@ -103,11 +112,11 @@ export default function THome() {
             </div>
 
             <div className="h-screen bg-bluish-accent-white w-399.5 flex flex-auto flex-col items-center" >
-                <div className="flex bg-98-white shrink-0 flex-row mt-15 w-383.5 h-23 rounded-[15px] items-center mb-16">
+                <div className="flex bg-98-white flex-row shrink-0 mt-15 w-383.5 h-23 rounded-[15px] items-center mb-16">
                     <p className='font-bold text-[28px] text-sickly-blue ml-11.5'>{CurrentMenu}</p>
-                    <div className='rounded-full bg-sickly-blue w-13.75 h-13.75 ml-auto mr-15'></div>
+                    <img className='rounded-full bg-sickly-blue w-13.75 h-13.75 ml-auto mr-15' src={headerPfp} alt="Profile" />
                 </div>
-                <Menu {...menuProps}/>
+                {loading ? (<LoadingAlert />) : error ? (<p>Error: {error.message}</p>) : (<Menu data={MenuData} loading={loading} error={error} />)}
             </div>
         </div>
     );
