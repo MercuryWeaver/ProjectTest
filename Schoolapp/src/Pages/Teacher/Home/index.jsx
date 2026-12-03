@@ -33,8 +33,8 @@ export async function getTeacherDashboard() {
     return response.data;
 }
 
-export async function getStudentReport() {
-  const response = await api.get("/teacher/me/report");
+export async function getSubjects() {
+  const response = await api.get("/teacher/me/subjects");
   return response.data;
 }
 
@@ -112,7 +112,7 @@ export default function SdHome() {
                 let data;
 
                 if (CurrentMenu === "Dashboard") data = await getTeacherDashboard();
-                else if (CurrentMenu === "Nilai") data = await getStudentReport();
+                else if (CurrentMenu === "Nilai") data = await getSubjects();
                 else if (CurrentMenu === "Kelas") data = await getHomeroom();
                 if (!cancelled) {
                     setMenuData(data);
