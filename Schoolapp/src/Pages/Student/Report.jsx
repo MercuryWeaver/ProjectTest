@@ -13,9 +13,10 @@ export async function getStudentReport(acad_year, semester) {
 
 const COLGROUP = (
   <colgroup>
+    <col style={{ width: '5%' }} />
     <col style={{ width: '35%' }} />
     <col style={{ width: '10%' }} />
-    <col style={{ width: '55%' }} />
+    <col style={{ width: '50%' }} />
   </colgroup>
 );
 
@@ -71,7 +72,6 @@ export default function ReportPrintable() {
 
       const measure = measureRef.current;
 
-      // === A4 content height, measured from a REAL A4 sentinel ===
       const a4 = measure.querySelector('[data-mh="a4"]');
       const a4Style = getComputedStyle(a4);
       const a4ContentH =
@@ -89,24 +89,22 @@ export default function ReportPrintable() {
       const usableNormal =
         a4ContentH - headerH - footerH - DIVIDER * 2 - tableHeaderH - SAFETY;
 
-      // sanity log — remove after confirming
       console.log('[shard] a4=%d pageHeader=%d pageFooter=%d tableHeader=%d endContent=%d usable=%d',
         a4ContentH, headerH, footerH, tableHeaderH, endContentH, usableNormal);
 
-      // === row heights (each in its own table, same width, tbody-only) ===
       const rowNodes = measure.querySelectorAll('[data-mrow]');
       const rowHeights = Array.from(rowNodes, (n) => n.getBoundingClientRect().height);
 
       const items = report.score ?? [];
 
-      // === greedy shard with usableNormal ===
+      // === greedy shard ===
       const pageRows = [];
       let current = [];
       let used = 0;
 
       for (let i = 0; i < items.length; i++) {
         const h = rowHeights[i] ?? 0;
-        if (h > usableNormal) {                     // single row too tall
+        if (h > usableNormal) {
           if (current.length) { pageRows.push(current); current = []; used = 0; }
           pageRows.push([i]);
           continue;
@@ -129,17 +127,20 @@ export default function ReportPrintable() {
         const lastRows = pageRows[lastIdx];
         const lastUsed = lastRows.reduce((s, i) => s + (rowHeights[i] ?? 0), 0);
 
-        if (lastUsed + endContentH <= usableNormal) break;    // fits
-        if (lastRows.length === 0) break;                     // EndContent alone overflows — accept
+        if (lastUsed + endContentH <= usableNormal) break;
+        if (lastRows.length === 0) break;
 
         const popped = lastRows.pop();
         if (lastRows.length === 0) {
-          // page became empty — put the popped row on its own page before it
           pageRows.splice(lastIdx, 0, [popped]);
         }
       }
 
-      const finalPages = pageRows.map((list) => list.map((i) => items[i]));
+      // NOTE: we store { item, index } pairs so the row number is the global
+      // index in the original items array, not the local index on the page.
+      const finalPages = pageRows.map((list) =>
+        list.map((i) => ({ item: items[i], index: i }))
+      );
       if (!cancelled) setPages(finalPages);
     })();
 
@@ -155,24 +156,27 @@ export default function ReportPrintable() {
     return (
       <thead>
         <tr>
-          <th className="border border-black p-1 text-left">Mata Pelajaran</th>
-          <th className="border border-black p-1 text-left">Nilai</th>
-          <th className="border border-black p-1 text-left">Catatan Guru</th>
+          <th className="border border-black p-1 text-center bg-gray-300">No</th>
+          <th className="border border-black p-1 text-left bg-gray-300">Mata Pelajaran</th>
+          <th className="border border-black p-1 text-center bg-gray-300">Nilai</th>
+          <th className="border border-black p-1 text-left bg-gray-300">Catatan Guru</th>
         </tr>
       </thead>
     );
   }
 
+  // rows is now [{ item, index }]
   function ScoreTable({ rows, showHeader }) {
     return (
       <table className={SCORE_TABLE_CLASS}>
         {COLGROUP}
         {showHeader && <ScoreHeader />}
         <tbody>
-          {rows.map((s, i) => (
-            <tr key={i}>
+          {rows.map(({ item: s, index }) => (
+            <tr key={index}>
+              <td className="border border-black p-1 align-top text-center">{index + 1}</td>
               <td className="border border-black p-1 align-top">{s.subject_name}</td>
-              <td className="border border-black p-1 align-top">
+              <td className="border border-black p-1 align-top text-center">
                 {((s.tugas + s.uts + s.uas) / 3).toFixed(2)}
               </td>
               <td className="border border-black p-1 align-top">{s.teacher_note}</td>
@@ -185,13 +189,11 @@ export default function ReportPrintable() {
 
   function EndContent() {
     const att = report.attendace_summary ?? {};
-    // overflow-hidden prevents children's margins collapsing out,
-    // so its measured height is accurate.
     return (
       <div className="overflow-hidden">
         <div>
           <p></p>
-          <table className="w-50 table-fixed border-collapse text-[12px]">
+          <table className="w-50 table-fixed border-collapse text-[12px] mt-5">
             <colgroup>
               <col style={{ width: '80%' }} />
               <col style={{ width: '20%' }} />
@@ -212,7 +214,7 @@ export default function ReportPrintable() {
         </div>
 
         <div>
-          <div className="flex w-full mt-2 text-[12px]">
+          <div className="flex w-full text-[12px] mt-10">
             <div className="flex flex-col items-center w-50 ml-0 mr-auto">
               <p>Mengetahui</p>
               <p>Orang Tua/Wali,</p>
@@ -240,17 +242,16 @@ export default function ReportPrintable() {
 
   function PageHeader() {
     return (
-      <div className="w-full h-[3cm] grid grid-cols-[1fr_1fr_1fr] text-[12px]">
-        <div>Nama</div>         <div>: {report.name}</div>   <div className='flex'><div>Kelas</div><div className='text-right'>: {report.class_name}</div></div>
-        <div>NIS</div>          <div>: {nis}</div>           <div className='flex'><div>Semester</div>        <div className='text-right'>: {semester}</div></div>
-        <div>Nama Sekolah</div> <div>: SMA 1 Konoha</div>    <div className='flex'><div>Tahun Pelajaran</div> <div className='text-right'><p>: {acad_year}</p></div></div>
-        <div>Alamat</div>       <div>: Jl. Ahmad Yani No. 45, Buleleng, Bali</div>
+      <div className="w-full h-[3cm] grid grid-cols-[0.6fr_2.4fr_0.6fr_0.4fr] text-[12px]">
+        <div>Nama</div>         <div>: {report.name}</div>                          <div>Kelas</div>           <div>: {report.class_name}</div>
+        <div>NIS</div>          <div>: {nis}</div>                                  <div>Semester</div>        <div>: {semester}</div>
+        <div>Nama Sekolah</div> <div>: SMA 1 Konoha</div>                           <div>Tahun Pelajaran</div> <div>: {acad_year}</div>
+        <div>Alamat</div>       <div>: Jl. Megah Kuning Sawit No.1, Baling-Baling</div>
       </div>
     );
   }
 
   function PageFooter({ page, total }) {
-    // pt-1 instead of mt-1 so height is deterministic (padding never collapses)
     return (
       <div className="flex w-full h-[3cm] text-[8px] pt-1">
         <div className="grid grid-cols-5 mr-auto ml-2 text-center">
@@ -284,10 +285,6 @@ export default function ReportPrintable() {
   }
 
   // ---- off-screen measuring container ----
-  // A4 sentinel gives us the true content height of a page regardless of
-  // whether componentRef has rendered yet. The header is measured ONCE in
-  // its own table; each row is measured in a tbody-only table so the header
-  // isn't counted once per row.
   const measuring = (
     <div
       ref={measureRef}
@@ -319,14 +316,15 @@ export default function ReportPrintable() {
         <tbody />
       </table>
 
-      {/* per-row tables — tbody only, no header */}
+      {/* per-row tables — tbody only, no header, number cell included */}
       {(report.score ?? []).map((s, i) => (
         <table key={i} className={SCORE_TABLE_CLASS} data-mrow>
           {COLGROUP}
           <tbody>
             <tr>
+              <td className="border border-black p-1 align-top text-center">{i + 1}</td>
               <td className="border border-black p-1 align-top">{s.subject_name}</td>
-              <td className="border border-black p-1 align-top">
+              <td className="border border-black p-1 align-top text-center">
                 {((s.tugas + s.uts + s.uas) / 3).toFixed(2)}
               </td>
               <td className="border border-black p-1 align-top">{s.teacher_note}</td>
@@ -340,7 +338,15 @@ export default function ReportPrintable() {
   const totalPages = pages?.length ?? 0;
 
   return (
-    <div className="flex flex-col w-full h-full justify-center text-[12px]">
+    <div className="flex flex-col w-full h-full items-center text-[12px] bg-gray-800">
+      <div className='flex w-full h-8 bg-gray-950 justify-center'>
+        <button className="bg-deep-blue hover:bg-deep-purple-blue text-98-white hover:cursor-pointer p-2" onClick={handlePrint}>
+          <p>Download</p>
+        </button>
+        <button className="bg-deep-blue hover:bg-deep-purple-blue text-98-white hover:cursor-pointer p-2" onClick={() => navigate("/Home-Siswa")}>
+          <p>To Home</p>
+        </button>
+      </div>
       {measuring}
 
       <div
@@ -359,10 +365,6 @@ export default function ReportPrintable() {
             ))
           : null}
       </div>
-
-      <button className="SaveButton" onClick={handlePrint}>
-        <p>Download</p>
-      </button>
     </div>
   );
 }
