@@ -128,7 +128,7 @@ export default function ReportMenu({ data, loading, error }) {
     const isWeekend = day === "Minggu" || day === "Sabtu";
     const defaultSelectedDay = isWeekend ? "Senin" : day;
     const defaultIdx = Math.max(0, Schedule.findIndex(d => d.day === defaultSelectedDay));
-
+    const [cornersSquare, setCornersSquare] = useState(false);
     const [selectedDay, setSelectedDay] = useState(defaultSelectedDay);
     const [activeIndex, setActiveIndex] = useState(defaultIdx);
     const [selectedDaySubject, setSelectedDaySubject] = useState(null);
@@ -137,7 +137,38 @@ export default function ReportMenu({ data, loading, error }) {
     const selectedDayEntry = Schedule.find(d => d.day === selectedDay);
     const selectedDaySubjects = selectedDayEntry?.Subjects ?? [];
 
-    // Derive "currently ongoing subject" for the selected day
+    const AttendButtons = (
+        <div className="flex flex-col">
+            <button
+                onClick={() => {
+                    handleAttendance("Hadir");
+                }}
+                className={`text-98-whit transition-colors duration-200 w-full h-16.5 hover:cursor-pointer bg-yes-green hover:bg-yes-green/95}`}
+            >Hadir</button>
+            <button
+                onClick={() => {
+                    handleAttendance("Sakit");
+                }}
+                className={`text-98-white transition-colors duration-200 w-full h-16.5 hover:cursor-pointer bg-no-red hover:bg-no-red/95`}
+            >Sakit</button>
+            <button
+                onClick={() => {
+                    handleAttendance("Izin");
+                }}
+                className={`text-98-white transition-colors duration-200 w-full h-16.5 hover:cursor-pointer bg-deep-purple-blue hover:bg-deep-purple-blue/95`}
+            >Izin</button>
+        </div>
+    );
+    
+    const handleAttendance = async (Status) => {
+        try {
+            const query = {status: Status};
+            const res = await api.post('/student/check-in', query);
+        } catch (err) {
+            console.error('Failed to Attend:', err);
+        }
+    };
+
     useEffect(() => {
         if (isWeekend && selectedDay === "Senin") {
             setSelectedDaySubject(null);
@@ -210,10 +241,34 @@ export default function ReportMenu({ data, loading, error }) {
                     <p className='font-normal text-2xl'>Satu jam belajar hari ini adalah investasi besar untuk masa depanmu</p>
                 </div>
                     
-                <button
-                    onClick={() => setXpanDrop(true)}
-                    className='w-52.5 h-16.5 bg-ash-grey text-98-white font-bold text-[36px] ml-auto mr-17 mt-auto mb-8.5 rounded-[15px] hover:cursor-pointer'
-                >None</button>
+                <div className="relative ml-auto mr-17 mt-auto mb-8.5 w-52.5">
+                    <button
+                        onClick={() => day !== "Sabtu" && day !== "Minggu" ? setXpanDrop(v => !v) : console.log("Tidak Perlu Absen")}
+                        className={`w-52.5 h-16.5 bg-ash-grey text-98-white font-bold text-[36px]
+                        ${day !== "Sabtu" && day !== "Minggu" ? 'hover:cursor-pointer' : 'hover:cursor-not-allowed'}
+                        hover:cursor-pointer relative z-50
+                        transition-[border-radius] duration-150 ease-out
+                        ${XpanDrop
+                            ? 'rounded-t-[15px] rounded-b-none'          // square bottom while open
+                            : 'rounded-[15px]'}
+                        `}
+                        style={{
+                        transitionDelay: XpanDrop ? '0ms' : '400ms',
+                        }}
+                    >
+                        None
+                    </button>
+
+                    <div
+                        className={`absolute left-0 top-full w-52.5 z-40 grid
+                        transition-[grid-template-rows] duration-450 ease-out
+                        ${XpanDrop ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
+                    >
+                        <div className="overflow-hidden rounded-b-[15px] bg-ash-grey shadow-lg">
+                        {AttendButtons}
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <div className='flex flex-row gap-8'>
@@ -233,8 +288,8 @@ export default function ReportMenu({ data, loading, error }) {
                             <div className='flex flex-row w-full mt-4.25'>
                                 <Icon
                                     icon={isGood ? GoodAttendance : BadAttendance}
-                                    boxClassName="ml-9.25 size-[72px]"
-                                    iconClassName="size-[72px]"
+                                    boxClassName="ml-9.25 size-18"
+                                    iconClassName="size-18"
                                 />
                                 <p className='text-lesser-blue font-bold text-[64px] w-50 h-15 ml-auto mt-1.25 mr-4.5 text-center leading-none '>{hadir === 0 ? 100 : hadir}%</p>
                             </div>
@@ -243,7 +298,7 @@ export default function ReportMenu({ data, loading, error }) {
                     <div className='mt-8 flex-row flex gap-8'>
                         <div className='w-122.5 h-79 bg-98-white rounded-[15px] pl-11.5 pr-11.5'>
                             <div className='mt-4 flex'>
-                                <Icon icon={Calendar} boxClassName='ml-1 h-12.5 w-12.5' iconClassName='w-12.5 w-12.5'/>
+                                <Icon icon={Calendar} boxClassName='ml-1 h-12.5 w-12.5' iconClassName='w-12.5'/>
                                 <p className='text-[20px] text-coal-black font-normal ml-3.25 self-center'>Jadwal Pelajaran</p>
                             </div>
 
@@ -300,8 +355,6 @@ export default function ReportMenu({ data, loading, error }) {
                     <div className='w-115 h-111.75 mt-5 mr-5 ml-auto'><Chart type="line" data={GradeGraphData} options={GradeGraphOptions} /></div>
                 </div>
             </div>
-            {XpanDrop && (<div></div>)}
-            
         </div>
     )
 }
