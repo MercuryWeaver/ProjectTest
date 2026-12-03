@@ -20,8 +20,8 @@ const MENUS = [
     { key: "Kelas",     Menu: KelasMenu },
 ];
 
-const STORAGE_KEY = 'sdhome:menu';
-const PFP_STORAGE_KEY = 'sdhome:pfpUrl';
+const STORAGE_KEY = 'user:menu';
+const PFP_STORAGE_KEY = 'user:pfpUrl';
 
 export async function getStudentDashboard() {
     const response = await api.get("/student/me/dashboard");

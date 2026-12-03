@@ -11,7 +11,7 @@ const MENUS = [
     { key: "Dashboard", Menu: DashboardMenu},
 ];
 
-const STORAGE_KEY = 'sdhome:menu';
+const STORAGE_KEY = 'user:menu';
 
 export default function AdminHome() {
     const [CurrentMenu, SetSelected] = useState(() => {
