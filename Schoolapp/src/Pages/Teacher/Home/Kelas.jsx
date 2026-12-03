@@ -1,26 +1,58 @@
 import Icon from '../../../Components/icon';
-import { useState, useRef, use } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import Maglass from '../../../assets/icons/Glass.svg?react';
 import House from '../../../assets/icons/House.svg?react';
 import Door from '../../../assets/icons/Door.svg?react';
 import SinglePerson from '../../../assets/icons/SinglePerson.svg?react';
+import placeholderimg from '../../../assets/Images/placeholder.png';
 
-export default function KelasMenu() {
+export default function KelasMenu({data, loading, error}) {
     const [Typing, setTyping] = useState(false);
     const inputRef = useRef(null);
     const [Query, setQuery] = useState('');
     const [Search, setSearch] = useState('');
 
-    const Students = [
-        {NIS: '100', Nama: 'Daud ivanus valencine coppernicus kadek ade artha nugroho budiman sutomo', PP: null, sex: 'Laki-Laki'},
-        {NIS: '100', Nama: 'Aquil ivanus valencine coppernicus kadek ade artha nugroho budiman sutomo', PP: null, sex: 'Laki-Laki'},
-        {NIS: '100', Nama: 'Marco ivanus valencine coppernicus kadek ade artha nugroho budiman sutomo', PP: null, sex: 'Laki-Laki'},
-        {NIS: '100', Nama: 'Farrel ivanus valencine coppernicus kadek ade artha nugroho budiman sutomo', PP: null, sex: 'Laki-Laki'}
-    ]
-
     const q = Search.trim().toLocaleLowerCase();
-    const filteredStudents = q ? Students.filter(s => s.Nama.toLowerCase().includes(q) || s.NIS.toLowerCase().includes(q)) : Students;
+    const filteredStudents = q ? data?.students.filter(s => s.Nama.toLowerCase().includes(q) || s.NIS.toLowerCase().includes(q)) : data?.students;
 
+    const [Studentpfps, setPfps] = useState({});
+    useEffect(() => {
+        if (!data) return;
+        let cancelled = false;
+        const urls = [];
+
+        const toBlobUrl = async (url) => {
+            if (!url) return null;
+            try {
+            const res = await fetch(url);
+            const blob = await res.blob();
+            const objUrl = URL.createObjectURL(blob);
+            urls.push(objUrl);
+            return objUrl;
+            } catch {
+            return null;
+            }
+        };
+
+        (async () => {
+            const [homeroomUrl, studentEntries] = await Promise.all([
+            toBlobUrl(data.homeroom_teacher?.profile_picture),
+            Promise.all(
+                data.students.map(async (s) => [s.nis, await toBlobUrl(s.profile_picture)])
+            ),
+            ]);
+
+            if (cancelled) return;
+            setPfps(Object.fromEntries(studentEntries));
+        })();
+
+        return () => {
+            cancelled = true;
+            urls.forEach(URL.revokeObjectURL);
+        };
+    }, [data]);
+
+    console.log(filteredStudents);
     return(
         <div className="w-383.5 h-full flex flex-col gap-8">
             <div className='grid grid-cols-[1fr_1fr_1fr] gap-x-8.25 h-52.25'>
@@ -28,7 +60,7 @@ export default function KelasMenu() {
                     <p className='text-98-white font-normal text-[20px] mt-5.75 ml-10.5'>Kelas</p>
                     <div className='mt-8.75 w-full flex justify-center gap-5'>
                         <Icon icon={SinglePerson} iconClassName='' boxClassName=''/>
-                        <p className='text-98-white font-bold text-[64px] text-center h-14.5 leading-none'>XII</p>
+                        <p className='text-98-white font-bold text-[64px] text-center h-14.5 leading-none'>{data.class_name}</p>
                     </div>
                     
                 </div>
@@ -36,7 +68,7 @@ export default function KelasMenu() {
                     <p className='text-98-white font-normal text-[20px] mt-5.75 ml-10.5'>Jumlah Siswa</p>
                     <div className='mt-8.75 w-full flex justify-center gap-5'>
                         <Icon icon={House} iconClassName='' boxClassName=''/>
-                        <p className='text-98-white font-bold text-[64px] text-center h-14.5 leading-none'>35</p>
+                        <p className='text-98-white font-bold text-[64px] text-center h-14.5 leading-none'>{data.total_student}</p>
                     </div>
 
                 </div>
@@ -44,7 +76,7 @@ export default function KelasMenu() {
                     <p className='text-98-white font-normal text-[20px] mt-5.75 ml-10.5'>Jurusan</p>
                     <div className='mt-8.75 w-full flex justify-center gap-5'>
                         <Icon icon={Door} iconClassName='' boxClassName=''/>
-                        <p className='text-98-white font-bold text-[64px] text-center h-14.5 leading-none'>IPA</p>
+                        <p className='text-98-white font-bold text-[64px] text-center h-14.5 leading-none'>{data.major}</p>
                     </div>
                 </div>
             </div>
@@ -67,9 +99,9 @@ export default function KelasMenu() {
                 <div className='flex flex-col overflow-x-scroll'>
                     {filteredStudents.map((s, i) => (
                         <div key={i} className='p-4 grid grid-cols-[0.5fr_1.4fr_0.5fr_0.5fr] gap-x-6'>
-                            <img className='shrink-0 ml-8 w-22.5 h-27.75 rounded-[15px] bg-red-800'/>
-                            <p className=''>{s.Nama}</p>
-                            <p>{s.NIS}</p>
+                            <img src={Studentpfps[s.nis] ?? placeholderimg} className="shrink-0 ml-8 w-22.5 h-27.75 rounded-[15px] bg-red-800 object-cover"/>
+                            <p>{s.name}</p>
+                            <p>{s.nis}</p>
                             <p>{s.sex}</p>
                         </div>
                     ))}

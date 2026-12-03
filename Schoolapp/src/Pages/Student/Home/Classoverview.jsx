@@ -120,7 +120,7 @@
                         {filteredStudents.map((s, i) => (
                             <div key={i} className='p-4 grid grid-cols-[0.5fr_1.4fr_0.5fr_0.5fr] gap-x-6'>
                                 <img src={Studentpfps[s.nis] ?? placeholderimg} className="shrink-0 ml-8 w-22.5 h-27.75 rounded-[15px] bg-red-800 object-cover"/>
-                                <p className=''>{s.name}</p>
+                                <p>{s.name}</p>
                                 <p>{s.nis}</p>
                                 <p>{s.sex}</p>
                             </div>
