@@ -6,7 +6,7 @@ export default function DidNotLoad() {
     const navigate = useNavigate();
 
     function HandleError() {
-        localStorage.removeItem("sdhome:menu")
+        localStorage.removeItem("user:menu")
         navigate(-1);
     }
     const message =

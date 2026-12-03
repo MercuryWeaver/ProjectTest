@@ -12,6 +12,18 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+export async function uploadProfilePhoto(fileObject) {
+  const formData = new FormData();
+  formData.append("photo", fileObject); // Nama field wajib "photo"
+
+  const response = await api.patch("/general/me/upload_photo", formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+  return response.data;
+}
+
 api.interceptors.response.use(
   (response) => response,
   (error) => {

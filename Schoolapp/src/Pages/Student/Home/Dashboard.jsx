@@ -39,8 +39,7 @@ function buildScheduleByDay(rawSchedules) {
 function getCurrentTimeAndDay() {
     const now = new Date();
     const jsDay = now.getDay(); // 0=Sun..6=Sat
-    const dayNames = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
-    const day = dayNames[jsDay];
+    const day = DAYS[jsDay];
     const hours   = String(now.getHours()).padStart(2, "0");
     const minutes = String(now.getMinutes()).padStart(2, "0");
 
@@ -212,19 +211,18 @@ export default function ReportMenu({ data, loading, error }) {
     }, [selectedDaySubject]);
     
     const isGood = hadir === 0 || hadir >= 75;
-
-    const DayCarouselItems = Schedule.map((d, i) => {
+    const DayCarouselItems = DAYS.map((d, i) => {
         const isActive = i === activeIndex;
         return (
             <div
-                key={d.day}
+                key={d}
                 className={
                     isActive
                         ? "transition-colors duration-500 flex items-center justify-center h-full w-full text-bluish-accent-white rounded-[15px] bg-clip-padding bg-linear-to-b from-light-blue to-deep-blue border border-transparent"
                         : "hover:cursor-pointer transition-colors duration-100 flex items-center justify-center h-full w-full text-deep-blue rounded-[15px] bg-transparent border border-light-blue"
                 }
             >
-                {d.day}
+                {d}
             </div>
         );
     });
