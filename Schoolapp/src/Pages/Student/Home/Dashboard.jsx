@@ -90,14 +90,32 @@ export default function ReportMenu({ data, loading, error }) {
     };
 
     const GradeGraphOptions = {
-        plugins: { legend: { display: false } },
-        scales: {
-            y: {
-                min: 0,
-                max: 100,
-                afterFit: (scale) => { scale.width = 45; }
-            }
+    plugins: { legend: { display: false } },
+    scales: {
+        y: {
+        min: 0,
+        max: 100,
+        ticks: { stepSize: 20 },
+        border: {
+            dash: [4, 4],        // The key point: v4 uses border.dash to control the dashed style of grid lines
+            display: true,
         },
+        grid: {
+            color: '#0B1220',
+            drawOnChartArea: true,
+        },
+        afterFit: (scale) => { scale.width = 45; }
+        },
+        x: {
+        border: {
+            dash: [4, 4],
+            display: true,
+        },
+        grid: {
+            color: '#0B1220',
+        },
+        },
+    },
     };
 
     const Schedule = useMemo(
@@ -106,7 +124,7 @@ export default function ReportMenu({ data, loading, error }) {
     );
 
     const { day, date } = getCurrentTimeAndDay();
-
+    const [XpanDrop, setXpanDrop] = useState(false);
     const isWeekend = day === "Minggu" || day === "Sabtu";
     const defaultSelectedDay = isWeekend ? "Senin" : day;
     const defaultIdx = Math.max(0, Schedule.findIndex(d => d.day === defaultSelectedDay));
@@ -182,16 +200,20 @@ export default function ReportMenu({ data, loading, error }) {
 
     return (
         <div className="w-383.5 h-full flex flex-col gap-8">
-            <div className='flex flex-row'>
-                <div
-                    className='h-61.75 w-full text-98-white flex-col gap-3.75 flex rounded-[15px] pl-7.5 pt-15'
-                    style={{backgroundImage: `url(${Amogus}), linear-gradient(to right, var(--color-light-blue), var(--color-deep-blue))`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 0, 0 0'}}
-                >
+            <div
+                className='h-61.75 w-full text-98-white gap-3.75 flex rounded-[15px] pl-7.5 pt-15'
+                style={{backgroundImage: `url(${Amogus}), linear-gradient(to right, var(--color-light-blue), var(--color-deep-blue))`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 0, 0 0'}}
+            >
+                <div className='flex flex-col gap-3.75'>
                     <p className=' font-bold text-5xl'>Selamat Datang, {data["student"]["name"]}</p>
                     <p className=' font-extralight text-2xl'>{date}</p>
                     <p className='font-normal text-2xl'>Satu jam belajar hari ini adalah investasi besar untuk masa depanmu</p>
                 </div>
-                <button></button>
+                    
+                <button
+                    onClick={() => setXpanDrop(true)}
+                    className='w-52.5 h-16.5 bg-ash-grey text-98-white font-bold text-[36px] ml-auto mr-17 mt-auto mb-8.5 rounded-[15px] hover:cursor-pointer'
+                >None</button>
             </div>
 
             <div className='flex flex-row gap-8'>
@@ -275,9 +297,11 @@ export default function ReportMenu({ data, loading, error }) {
                         <p className='text-white font-bold text-[20px] w-39.5 ml-7.25 mt-5.25 h-7.5'>Nilai Semester</p>
                     </div>
 
-                    <div><Chart type="line" data={GradeGraphData} options={GradeGraphOptions} /></div>
+                    <div className='w-115 h-111.75 mt-5 mr-5 ml-auto'><Chart type="line" data={GradeGraphData} options={GradeGraphOptions} /></div>
                 </div>
             </div>
+            {XpanDrop && (<div></div>)}
+            
         </div>
     )
 }

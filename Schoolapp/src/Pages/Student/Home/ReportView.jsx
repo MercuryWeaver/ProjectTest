@@ -91,7 +91,7 @@ export default function ReportMenu({data, loading, error}) {
           <Icon
             icon={ArrowDownThin}
             boxClassName="size-6 mr-3.75 ml-auto"
-            iconClassName={`transition-transform duration-100 ${XpanDrop ? '-rotate-90' : 'rotate-0'}`}
+            iconClassName={`transition-transform duration-100 ${XpanDrop ? '+rotate-90' : 'rotate-90'}`}
           />
         </button>
 

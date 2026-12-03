@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../../api/SchoolApi";
 import { getCachedPfp, readCachedPfp } from "../../../utils/pfpCache";
@@ -12,6 +12,7 @@ import DashboardMenu from './Dashboard';
 import NilaiMenu from './ReportView';
 import KelasMenu from './Classoverview';
 import placeholderimg from '../../../assets/Images/placeholder.png';
+import { Logout } from '../../../utils/UserAccess';
 
 const MENUS = [
     { key: "Dashboard", Menu: DashboardMenu },
@@ -38,7 +39,7 @@ export async function getStudentClass() {
 
 export default function SdHome() {
     const navigate = useNavigate();
-
+    const [XpanDrop, setXpanDrop] = useState(false);
     const [CurrentMenu, SetSelected] = useState(() => {
         const saved = localStorage.getItem(STORAGE_KEY);
         return MENUS.some(m => m.key === saved) ? saved : 'Dashboard';
@@ -49,7 +50,10 @@ export default function SdHome() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [pfpUrl, setPfpUrl] = useState(() => localStorage.getItem(PFP_STORAGE_KEY) || null);
-
+    const [ViewingProfile, setViewingProfile] = useState(false);
+    const [profile, setProfile] = useState(null);
+    const [PendingPfp, setPendingPfp] = useState(null);
+    const [PreviewUrl, setPreviewUrl] = useState(null);
     const selectMenu = (key) => {
         if (key === CurrentMenu) return;
         SetSelected(key);
@@ -60,6 +64,67 @@ export default function SdHome() {
         localStorage.setItem(STORAGE_KEY, key);
     };
 
+    const ProfileButtons = (
+        <div className="flex flex-col">
+            <button
+                onClick={() => {
+                    setViewingProfile(true);
+                }}
+                className={`text-coal-black transition-colors duration-200 w-full h-15 hover:cursor-pointer bg-98-white hover:bg-98-white/95}`}
+            >Profile</button>
+            <button
+                onClick={() => {
+                Logout();
+                navigate("/Login", { replace: true });
+                }}
+                className={`text-98-white transition-colors duration-200 w-full h-15 hover:cursor-pointer bg-no-red hover:bg-no-red/95`}
+            >Log Out</button>
+        </div>
+    );
+
+    const { Menu } = MENUS.find(m => m.key === CurrentMenu) ?? MENUS[0];
+    const headerPfp = (pfpUrl && readCachedPfp(`dashboard:${pfpUrl}`)) ?? pfpUrl ?? placeholderimg;
+    const dataReady = !loading && !error && loadedFor === CurrentMenu && MenuData != null;
+    const fileInputRef = useRef(null);
+
+    const handleSave = async () => {
+        try {
+            if (PendingPfp) {
+            const fd = new FormData();
+            fd.append('photo_profile', PendingPfp);
+            const res = await api.patch('/general/me/upload_photo', fd);
+
+            const newUrl =
+                res.data?.photo_profile ??
+                res.data?.student?.photo_profile ??
+                res.data?.url;
+
+            if (newUrl) {
+                setPfpUrl(newUrl);
+                localStorage.setItem(PFP_STORAGE_KEY, newUrl);
+            }
+
+            const fresh = await getStudentDashboard();
+            setProfile(fresh);
+            }
+
+            setPendingPfp(null);
+            setPreviewUrl(null);
+            setViewingProfile(false);
+        } catch (err) {
+            console.error('upload failed:', err);
+        }
+    };
+
+    useEffect(() => {
+        let cancelled = false;
+        getStudentDashboard().then(d => {
+            if (!cancelled) setProfile(d);
+
+        }).catch(() => {});
+        return () => { cancelled = true; };
+    }, []);
+
     useEffect(() => {
         let cancelled = false;
         async function load() {
@@ -67,6 +132,7 @@ export default function SdHome() {
             setError(null);
             try {
                 let data;
+
                 if (CurrentMenu === "Dashboard") data = await getStudentDashboard();
                 else if (CurrentMenu === "Rapot") data = await getStudentDashboard();
                 else if (CurrentMenu === "Kelas") data = await getStudentClass();
@@ -95,11 +161,6 @@ export default function SdHome() {
         return () => { cancelled = true; };
     }, [CurrentMenu, navigate]);
 
-    const { Menu } = MENUS.find(m => m.key === CurrentMenu) ?? MENUS[0];
-    const headerPfp = (pfpUrl && readCachedPfp(`dashboard:${pfpUrl}`)) ?? pfpUrl ?? placeholderimg;
-
-    const dataReady = !loading && !error && loadedFor === CurrentMenu && MenuData != null;
-
     return (
         <div className="h-screen w-screen flex-row flex">
             <div className="h-screen bg-98-white w-80.5 flex-auto flex-col items-center flex gap-7.75 rounded-[15px]">
@@ -127,7 +188,19 @@ export default function SdHome() {
             <div className="h-screen bg-bluish-accent-white w-399.5 flex flex-auto flex-col items-center">
                 <div className="flex bg-98-white flex-row shrink-0 mt-15 w-383.5 h-23 rounded-[15px] items-center mb-16">
                     <p className='font-bold text-[28px] text-sickly-blue ml-11.5'>{CurrentMenu}</p>
-                    <img className='rounded-full bg-sickly-blue w-13.75 h-13.75 ml-auto mr-15' src={headerPfp} alt="Profile" />
+                    <button
+                        onClick={() => setXpanDrop(v => !v)}
+                        className="ml-auto mr-15 hover:cursor-pointer"
+                    
+                    ><img className='rounded-full bg-sickly-blue w-13.75 h-13.75' src={headerPfp} alt="Profile" /></button>
+                    <div
+                    className={`absolute top-35 left-428 w-43.75 z-40 grid transition-[grid-template-rows] duration-150 ease-out ${
+                        XpanDrop ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
+
+                    <div className="overflow-hidden rounded-b-[15px] shadow-lg bg-98-white">
+                        {ProfileButtons}
+                    </div>
+                    </div>
                 </div>
 
                 {!dataReady ? (
@@ -136,6 +209,76 @@ export default function SdHome() {
                     <Menu data={MenuData} loading={false} error={null} />
                 )}
             </div>
+            {profile && ViewingProfile && (
+                <div className="fixed flex inset-0 z-50 h-screen w-screen bg-gray-400/40 backdrop-blur backdrop-opacity-5">
+                    <div className="flex flex-col w-300 h-240.25 rounded-[15px] bg-98-white m-auto">
+                        <div className="w-full h-22.5 shrink-0 rounded-t-[15px] bg-linear-to-r from-light-blue to-deep-blue">
+                            <p className="text-98-white text-[20px] font-medium ml-7.5 mt-7.5">Edit Data Siswa</p>
+                        </div>
+                        <div className="p-7.5 flex flex-col">
+                            <div className="flex">
+                                <div className="flex flex-col">
+                                    <img className="w-52.5 h-70 rounded-[15px]" src={PreviewUrl ?? headerPfp} alt="" />
+                                    <button
+                                        type="button"
+                                        className="w-52.5 h-13.25 mt-7.5 bg-deep-blue rounded-[15px] hover:cursor-pointer text-98-white font-medium text-[20px]"
+                                        onClick={() => fileInputRef.current?.click()}
+                                        >
+                                        Pilih Foto
+                                    </button>
+                                    <input
+                                        ref={fileInputRef}
+                                        type="file"
+                                        accept="image/*"
+                                        className="hidden"
+                                        onChange={(e) => {
+                                            const file = e.target.files?.[0];
+                                            if (!file) return;
+                                            const url = URL.createObjectURL(file);
+                                            setPendingPfp(file);
+                                            setPreviewUrl(url);
+                                        }}
+                                    />
+                                </div>
+                                <div className="h-175 w-192.5 ml-19 grid grid-cols-[0.8fr_0.1fr_2.1fr] gap-y-2.5 text-[20px]">
+                                    <div>NIS</div><div>:</div><div>{profile.student.nis ?? 'none'}</div>
+                                    <div>Nama</div><div>:</div><div>{profile.student.name ?? 'none'}</div>
+                                    <div>Jurusan</div><div>:</div><div>{profile.student.major ?? 'none'}</div>
+                                    <div>Kelamin</div><div>:</div><div>{profile.student.ClassIconsex ?? 'none'}</div>
+                                    <div>Tahun Masuk</div><div>:</div><div>{profile.student.entry_year ?? 'none'}</div>
+                                    <div>Nomor Telepon</div><div>:</div><div>{profile.student.phone_number ?? 'none'}</div>
+                                    <div>Agama</div><div>:</div><div>{profile.student.faith ?? 'none'}</div>
+                                    <div>Alamat</div><div>:</div><div>{profile.student.address ?? 'none'}</div>
+                                    <div>Tanggal Lahir</div><div>:</div><div>{profile.student.dob ?? 'none'}</div>
+                                    <div>Tempat Lahir</div><div>:</div><div>{profile.student.pob ?? 'none'}</div>
+                                </div>
+                            </div>
+                            <div className="flex gap-15 justify-center mt-auto mb-0">
+                                <button
+                                    className="hover:cursor-pointer w-127.5 h-22.5 rounded-[15px] bg-no-red text-98-white text-2xl"
+                                    onClick={() => {
+                                        setPendingPfp(null);
+                                        setPreviewUrl(null);
+                                        setViewingProfile(false);
+                                    }}
+                                >
+                                    Batalkan
+                                </button>
+                                <button
+                                    className="hover:cursor-pointer w-127.5 h-22.5 rounded-[15px] bg-yes-green text-98-white text-2xl"
+                                    onClick={() => {
+                                        handleSave();
+                                        setViewingProfile(false);
+                                    }}
+                                >
+                                    Simpan
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+            
         </div>
     );
 }
