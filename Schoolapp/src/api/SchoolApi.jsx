@@ -13,6 +13,7 @@ api.interceptors.request.use((config) => {
 });
 
 export async function uploadProfilePhoto(fileObject) {
+  console.log(fileObject);
   const formData = new FormData();
   formData.append("photo", fileObject); // Nama field wajib "photo"
 

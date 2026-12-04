@@ -32,7 +32,7 @@ export default function ReportMenu({ data, loading, error }) {
     const [ScoresLoading, setScoresLoading] = useState(false);
     const [ScoresError, setScoresError] = useState(null);
     const [ActiveSemester, setActiveSemester] = useState(1); // 1 or 2
-
+    const [Editing, setEditing] = useState(false); // 1 or 2
     // Fetch classes when subject changes
     useEffect(() => {
         if (!SelectedSubject?.subject_id) {
@@ -208,7 +208,6 @@ export default function ReportMenu({ data, loading, error }) {
                 
             </div>
 
-            {/* Header row — aligned with data row grid */}
             <div className="grid grid-cols-[auto_1fr_8rem_6rem_6rem_6rem_6rem] gap-x-6 p-4 shrink-0 mt-6.25 w-full h-13 rounded-[15px] bg-linear-to-r from-deep-blue from-12% via-light-blue via-45% to-deep-blue to-82% text-98-white text-[20px] items-center text-center">
                 <p className='ml-8'>Profile</p>
                 <p className='text-left'>Nama Lengkap</p>
@@ -235,8 +234,10 @@ export default function ReportMenu({ data, loading, error }) {
                         <p className='text-center'>{s.UTS ?? '-'}</p>
                         <p className='text-center'>{s.UAS ?? '-'}</p>
                         <p className='text-center'>{s.Tugas ?? '-'}</p>
-                        <button className='hover:cursor-pointer'>
-                            <Icon icon={FolderWriteIcon} />
+                        <button className='rounded-[15px] w-18 h-17 bg-yes-green hover:cursor-pointer'
+                            onClick={() => setEditing(true)}
+                        >
+                            <Icon boxClassName='' iconClassName='' icon={FolderWriteIcon}/>
                         </button>
                     </div>
                 ))}
@@ -255,6 +256,7 @@ export default function ReportMenu({ data, loading, error }) {
                 {SelectedSubject && !SelectedClass && ClassList}
                 {SelectedSubject && SelectedClass && ReportMenu}
             </div>
+            <div>{Editing ?? EditMenu}</div>
         </div>
     );
 }

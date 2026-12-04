@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import api from "../../../api/SchoolApi";
+import api, { uploadProfilePhoto } from "../../../api/SchoolApi";
 import { getCachedPfp, readCachedPfp } from "../../../utils/pfpCache";
 import ReportIcon from '../../../assets/icons/report.svg?react';
 import ClassIcon from '../../../assets/icons/community.svg?react';
@@ -15,32 +15,46 @@ import placeholderimg from '../../../assets/Images/placeholder.png';
 import { Logout } from '../../../utils/UserAccess';
 
 const MENUS = [
-    { key: "Dashboard", Menu: DashboardMenu},
-    { key: "Nilai",    Menu: NilaiMenu},
-    { key: "Kelas",     Menu: KelasMenu},
+    { key: "Dashboard", Menu: DashboardMenu },
+    { key: "Nilai",     Menu: NilaiMenu },
+    { key: "Kelas",     Menu: KelasMenu },
 ];
 
 const STORAGE_KEY = 'user:menu';
 const PFP_STORAGE_KEY = 'user:pfpUrl';
 
+// Stable cache key — the cache holds "the current PFP", not "the PFP for URL X".
+// Using a URL-based key means every upload creates a new key and old ones go stale.
+const PFP_CACHE_KEY = 'dashboard:me';
+
+const API_BASE =
+    (import.meta.env.VITE_API_BASE_URL || "http://100.94.68.28:8000").replace(/\/$/, "");
+
+function toAbsoluteUrl(url) {
+    if (!url) return url;
+    if (/^(https?:)?\/\//i.test(url) || url.startsWith("data:") || url.startsWith("blob:")) {
+        return url;
+    }
+    return `${API_BASE}/${url.replace(/^\//, "")}`;
+}
+
 export async function getTeacherDashboard() {
     const response = await api.get("/teacher/me/dashboard");
     const pfpUrl = response.data.photo_profile;
-    getCachedPfp(`dashboard:${pfpUrl}`, pfpUrl).catch((e) =>
+    getCachedPfp(PFP_CACHE_KEY, toAbsoluteUrl(pfpUrl)).catch((e) =>
         console.warn("pfp cache failed", e)
     );
-    
     return response.data;
 }
 
 export async function getSubjects() {
-  const response = await api.get("/teacher/me/subjects");
-  return response.data;
+    const response = await api.get("/teacher/me/subjects");
+    return response.data;
 }
 
 export async function getHomeroom() {
-  const response = await api.get("/teacher/me/homeroom");
-  return response.data;
+    const response = await api.get("/teacher/me/homeroom");
+    return response.data;
 }
 
 export default function SdHome() {
@@ -50,16 +64,21 @@ export default function SdHome() {
         const saved = localStorage.getItem(STORAGE_KEY);
         return MENUS.some(m => m.key === saved) ? saved : 'Dashboard';
     });
-
+    const [saving, setSaving] = useState(false);
     const [MenuData, setMenuData] = useState(null);
     const [loadedFor, setLoadedFor] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const [pfpUrl, setPfpUrl] = useState(() => localStorage.getItem(PFP_STORAGE_KEY) || null);
+    const [pfpUrl, setPfpUrl] = useState(() => {
+        const stored = localStorage.getItem(PFP_STORAGE_KEY);
+        return stored ? toAbsoluteUrl(stored) : null;
+    });
     const [ViewingProfile, setViewingProfile] = useState(false);
     const [profile, setProfile] = useState(null);
     const [PendingPfp, setPendingPfp] = useState(null);
     const [PreviewUrl, setPreviewUrl] = useState(null);
+    const fileInputRef = useRef(null);
+
     const selectMenu = (key) => {
         if (key === CurrentMenu) return;
         SetSelected(key);
@@ -73,32 +92,76 @@ export default function SdHome() {
     const ProfileButtons = (
         <div className="flex flex-col">
             <button
-                onClick={() => {
-                    setViewingProfile(true);
-                }}
-                className={`text-coal-black transition-colors duration-200 w-full h-15 hover:cursor-pointer bg-98-white hover:bg-98-white/95}`}
+                onClick={() => setViewingProfile(true)}
+                className="text-coal-black transition-colors duration-200 w-full h-15 hover:cursor-pointer bg-98-white hover:bg-98-white/95"
             >Profile</button>
             <button
                 onClick={() => {
-                Logout();
-                navigate("/Login", { replace: true });
+                    Logout();
+                    navigate("/Login", { replace: true });
                 }}
-                className={`text-98-white transition-colors duration-200 w-full h-15 hover:cursor-pointer bg-no-red hover:bg-no-red/95`}
+                className="text-98-white transition-colors duration-200 w-full h-15 hover:cursor-pointer bg-no-red hover:bg-no-red/95"
             >Log Out</button>
         </div>
     );
 
     const { Menu } = MENUS.find(m => m.key === CurrentMenu) ?? MENUS[0];
-    const headerPfp = (pfpUrl && readCachedPfp(`dashboard:${pfpUrl}`)) ?? pfpUrl ?? placeholderimg;
+    const headerPfp =
+        (pfpUrl && readCachedPfp(PFP_CACHE_KEY)) ||
+        pfpUrl ||
+        placeholderimg;
     const dataReady = !loading && !error && loadedFor === CurrentMenu && MenuData != null;
-    const fileInputRef = useRef(null);
+
+    const handleSave = async () => {
+        if (!PendingPfp) {
+            setViewingProfile(false);
+            return;
+        }
+        try {
+            setSaving(true);
+            const result = await uploadProfilePhoto(PendingPfp);
+            console.log("upload response:", result);
+
+            let rawUrl =
+                result?.profile_pic_url ??
+                result?.photo_profile ??
+                result?.url ??
+                null;
+
+            if (!rawUrl) {
+                const fresh = await getTeacherDashboard();
+                if (fresh) setProfile(fresh);
+                rawUrl = fresh?.profile_pic_url ?? fresh?.photo_profile ?? null;
+            }
+
+            if (!rawUrl) throw new Error("Server tidak mengembalikan URL foto baru");
+
+            const absolute = toAbsoluteUrl(rawUrl);
+
+            setPfpUrl(absolute);
+            localStorage.setItem(PFP_STORAGE_KEY, absolute);
+
+            // Overwrite the stable cache entry so the header swaps immediately.
+            getCachedPfp(PFP_CACHE_KEY, absolute).catch(() => {});
+
+            setPendingPfp(null);
+            setPreviewUrl(null);
+            setViewingProfile(false);
+            window.location.reload(false);
+        } catch (err) {
+            console.error("upload failed:", err);
+            const detail = err?.response?.data?.detail;
+            alert(typeof detail === "string" ? detail : "Upload gagal. Coba lagi.");
+        } finally {
+            setSaving(false);
+        }
+    };
 
     useEffect(() => {
         let cancelled = false;
-        getTeacherDashboard().then(d => {
-            if (!cancelled) setProfile(d);
-
-        }).catch(() => {});
+        getTeacherDashboard()
+            .then(d => { if (!cancelled) setProfile(d); })
+            .catch(() => {});
         return () => { cancelled = true; };
     }, []);
 
@@ -110,17 +173,19 @@ export default function SdHome() {
             setMenuData(null);
             try {
                 let data;
-
                 if (CurrentMenu === "Dashboard") data = await getTeacherDashboard();
                 else if (CurrentMenu === "Nilai") data = await getSubjects();
                 else if (CurrentMenu === "Kelas") data = await getHomeroom();
+
                 if (!cancelled) {
                     setMenuData(data);
                     setLoadedFor(CurrentMenu);
 
                     if (data?.photo_profile) {
-                        setPfpUrl(data.photo_profile);
-                        localStorage.setItem(PFP_STORAGE_KEY, data.photo_profile);
+                        const abs = toAbsoluteUrl(data.photo_profile);
+                        setPfpUrl(abs);
+                        localStorage.setItem(PFP_STORAGE_KEY, abs);
+                        getCachedPfp(PFP_CACHE_KEY, abs).catch(() => {});
                     } else if (CurrentMenu === "Dashboard" && data?.photo_profile === null) {
                         setPfpUrl(null);
                         localStorage.removeItem(PFP_STORAGE_KEY);
@@ -143,41 +208,51 @@ export default function SdHome() {
         <div className="h-screen w-screen flex-row flex">
             <div className="h-screen bg-98-white w-80.5 flex-auto flex-col items-center flex gap-7.75 rounded-[15px]">
                 <div className='flex-row flex w-58.25 h-21.75 mt-10.25 gap-4 items-end mb-20.75'>
-                    <Icon icon={HatIcon} boxClassName='h-16 w-18 shrink-0' iconClassName='h-16 w-18 shrink-0'/>
+                    <Icon icon={HatIcon} boxClassName='h-16 w-18 shrink-0' iconClassName='h-16 w-18 shrink-0' />
                     <p className='font-bold text-[32px] bg-linear-to-b from-light-blue to-deep-blue bg-clip-text text-transparent'>SMA 1 Konoha</p>
                 </div>
 
                 <button data-active={CurrentMenu === "Dashboard"} onClick={() => selectMenu("Dashboard")} className='group transition-colors duration-100 hover:cursor-pointer data-[active=true]:cursor-default flex-row flex w-63.75 h-15.25 bg-transparent text-coal-black data-[active=true]:bg-deep-blue data-[active=true]:text-98-white rounded-[15px] items-center'>
-                    <Icon icon={DashboardIcon} boxClassName='ml-10.25 h-7.5 w-7.5 shrink-0' iconClassName='transition-[fill] duration-100 [&_path]:fill-coal-black group-data-[active=true]:[&_path]:fill-98-white h-[22.5] w-[22.5] shrink-0'/>
+                    <Icon icon={DashboardIcon} boxClassName='ml-10.25 h-7.5 w-7.5 shrink-0' iconClassName='transition-[fill] duration-100 [&_path]:fill-coal-black group-data-[active=true]:[&_path]:fill-98-white h-[22.5] w-[22.5] shrink-0' />
                     <p className='font-light text-base ml-1.5'>Dashboard</p>
                 </button>
 
                 <button data-active={CurrentMenu === "Nilai"} onClick={() => selectMenu("Nilai")} className='group transition-colors duration-100 hover:cursor-pointer data-[active=true]:cursor-default flex-row flex w-63.75 h-15.25 bg-transparent text-coal-black data-[active=true]:bg-deep-blue data-[active=true]:text-98-white rounded-[15px] items-center'>
-                    <Icon icon={ReportIcon} boxClassName='ml-10.25 h-7.5 w-7.5 shrink-0' iconClassName='transition-[fill] duration-100 [&_path]:fill-coal-black group-data-[active=true]:[&_path]:fill-98-white h-[22.5] w-[22.5] shrink-0'/>
+                    <Icon icon={ReportIcon} boxClassName='ml-10.25 h-7.5 w-7.5 shrink-0' iconClassName='transition-[fill] duration-100 [&_path]:fill-coal-black group-data-[active=true]:[&_path]:fill-98-white h-[22.5] w-[22.5] shrink-0' />
                     <p className='font-light text-base ml-1.5'>Nilai</p>
                 </button>
 
                 <button data-active={CurrentMenu === "Kelas"} onClick={() => selectMenu("Kelas")} className='group transition-colors duration-100 hover:cursor-pointer data-[active=true]:cursor-default flex-row flex w-63.75 h-15.25 bg-transparent text-coal-black data-[active=true]:bg-deep-blue data-[active=true]:text-98-white rounded-[15px] items-center'>
-                    <Icon icon={ClassIcon} boxClassName='ml-10.25 h-7.5 w-7.5 shrink-0' iconClassName='transition-[fill] duration-100 [&_path]:fill-coal-black group-data-[active=true]:[&_path]:fill-98-white h-[22.5] w-[22.5] shrink-0'/>
+                    <Icon icon={ClassIcon} boxClassName='ml-10.25 h-7.5 w-7.5 shrink-0' iconClassName='transition-[fill] duration-100 [&_path]:fill-coal-black group-data-[active=true]:[&_path]:fill-98-white h-[22.5] w-[22.5] shrink-0' />
                     <p className='font-light text-base ml-1.5'>Kelas</p>
                 </button>
             </div>
 
-            <div className="h-screen bg-bluish-accent-white w-399.5 flex flex-auto flex-col items-center" >
+            <div className="h-screen bg-bluish-accent-white w-399.5 flex flex-auto flex-col items-center">
                 <div className="flex bg-98-white flex-row shrink-0 mt-15 w-383.5 h-23 rounded-[15px] items-center mb-16">
                     <p className='font-bold text-[28px] text-sickly-blue ml-11.5'>{CurrentMenu}</p>
                     <button
                         onClick={() => setXpanDrop(v => !v)}
                         className="ml-auto mr-15 hover:cursor-pointer"
-                    
-                    ><img className='rounded-full bg-sickly-blue w-13.75 h-13.75' src={headerPfp} alt="Profile" /></button>
+                    >
+                        <img
+                            className='rounded-full bg-sickly-blue w-13.75 h-13.75 object-cover'
+                            src={headerPfp}
+                            alt="Profile"
+                            onError={(e) => {
+                                e.currentTarget.onerror = null;
+                                e.currentTarget.src = placeholderimg;
+                            }}
+                        />
+                    </button>
                     <div
-                    className={`absolute top-35 left-428 w-43.75 z-40 grid transition-[grid-template-rows] duration-150 ease-out ${
-                        XpanDrop ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}>
-
-                    <div className="overflow-hidden rounded-b-[15px] shadow-lg bg-98-white">
-                        {ProfileButtons}
-                    </div>
+                        className={`absolute top-35 left-428 w-43.75 z-40 grid transition-[grid-template-rows] duration-150 ease-out ${
+                            XpanDrop ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+                        }`}
+                    >
+                        <div className="overflow-hidden rounded-b-[15px] shadow-lg bg-98-white">
+                            {ProfileButtons}
+                        </div>
                     </div>
                 </div>
 
@@ -187,6 +262,7 @@ export default function SdHome() {
                     <Menu data={MenuData} loading={false} error={null} />
                 )}
             </div>
+
             {profile && ViewingProfile && (
                 <div className="fixed flex inset-0 z-50 h-screen w-screen bg-gray-400/40 backdrop-blur backdrop-opacity-5">
                     <div className="flex flex-col w-300 h-240.25 rounded-[15px] bg-98-white m-auto">
@@ -196,12 +272,20 @@ export default function SdHome() {
                         <div className="p-7.5 flex flex-col">
                             <div className="flex">
                                 <div className="flex flex-col">
-                                    <img className="w-52.5 h-70 rounded-[15px]" src={PreviewUrl ?? headerPfp} alt="" />
+                                    <img
+                                        className="w-52.5 h-70 rounded-[15px] object-cover"
+                                        src={PreviewUrl ?? headerPfp}
+                                        alt=""
+                                        onError={(e) => {
+                                            e.currentTarget.onerror = null;
+                                            e.currentTarget.src = placeholderimg;
+                                        }}
+                                    />
                                     <button
                                         type="button"
                                         className="w-52.5 h-13.25 mt-7.5 bg-deep-blue rounded-[15px] hover:cursor-pointer text-98-white font-medium text-[20px]"
                                         onClick={() => fileInputRef.current?.click()}
-                                        >
+                                    >
                                         Pilih Foto
                                     </button>
                                     <input
@@ -211,7 +295,7 @@ export default function SdHome() {
                                         className="hidden"
                                         onChange={(e) => {
                                             const file = e.target.files?.[0];
-                                            if (!file) return;
+                                            if (!file || file.size === 0) return;
                                             const url = URL.createObjectURL(file);
                                             setPendingPfp(file);
                                             setPreviewUrl(url);
@@ -222,7 +306,7 @@ export default function SdHome() {
                                     <div>NIP</div><div>:</div><div>{profile.teacher.nip ?? 'none'}</div>
                                     <div>Nama</div><div>:</div><div>{profile.teacher.name ?? 'none'}</div>
                                     <div>Jurusan</div><div>:</div><div>{profile.teacher.major ?? 'none'}</div>
-                                    <div>Kelamin</div><div>:</div><div>{profile.teacher.ClassIconsex ?? 'none'}</div>
+                                    <div>Kelamin</div><div>:</div><div>{profile.teacher.sex ?? profile.teacher.gender ?? 'none'}</div>
                                     <div>Email</div><div>:</div><div>{profile.teacher.email ?? 'none'}</div>
                                     <div>Nomor Telepon</div><div>:</div><div>{profile.teacher.phone_number ?? 'none'}</div>
                                     <div>Agama</div><div>:</div><div>{profile.teacher.faith ?? 'none'}</div>
@@ -235,6 +319,7 @@ export default function SdHome() {
                                 <button
                                     className="hover:cursor-pointer w-127.5 h-22.5 rounded-[15px] bg-no-red text-98-white text-2xl"
                                     onClick={() => {
+                                        if (PreviewUrl) URL.revokeObjectURL(PreviewUrl);
                                         setPendingPfp(null);
                                         setPreviewUrl(null);
                                         setViewingProfile(false);
@@ -243,23 +328,17 @@ export default function SdHome() {
                                     Batalkan
                                 </button>
                                 <button
-                                    className="hover:cursor-pointer w-127.5 h-22.5 rounded-[15px] bg-yes-green text-98-white text-2xl"
-                                    onClick={() => {
-                                        console.log(PendingPfp);
-                                        PendingPfp ?? api.uploadProfilePhoto(PendingPfp);
-                                        setPendingPfp(null);
-                                        setPreviewUrl(null);
-                                        setViewingProfile(false);
-                                    }}
+                                    disabled={saving}
+                                    className="hover:cursor-pointer disabled:opacity-50 w-127.5 h-22.5 rounded-[15px] bg-yes-green text-98-white text-2xl"
+                                    onClick={handleSave}
                                 >
-                                    Simpan
+                                    {saving ? "Menyimpan..." : "Simpan"}
                                 </button>
                             </div>
                         </div>
                     </div>
                 </div>
             )}
-            
         </div>
     );
 }
