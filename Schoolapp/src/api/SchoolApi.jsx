@@ -36,6 +36,40 @@ export async function updateReportData(FormObject) {
   return response.data;
 }
 
+export async function addStudent(formdata) {
+  console.log(formdata)
+  const response = await api.post(`/admin/me/students/register`, formdata);
+  return response.data;
+}
+
+export async function addTeacher(formdata) {
+  console.log(formdata)
+  const response = await api.post(`/admin/me/teacher/register`, formdata);
+  return response.data;
+}
+
+export async function updateTeacher(NIP, formdata) {
+  console.log(formdata)
+  const response = await api.post(`/admin/me/teacher/${NIP}/update`, formdata);
+  return response.data;
+}
+
+export async function updateStudent(NIS, formdata) {
+  console.log(formdata)
+  const response = await api.post(`/admin/me/student/${NIS}/update`, formdata);
+  return response.data;
+}
+
+export async function deleteTeacher(nip) {
+  const response = await api.delete(`/admin/me/teacher/${nip}/delete`);
+  return response.data;
+}
+
+export async function deleteStudent(nis) {
+  const response = await api.delete(`/admin/me/teacher/${nis}/delete`);
+  return response.data;
+}
+
 api.interceptors.response.use(
   (response) => response,
   (error) => {

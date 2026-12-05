@@ -44,7 +44,7 @@ function RedirectHome() {
 
 export default function App() {
   return (
-    <div className="font-poppins">
+    <div className="font-poppins h-screen w-screen">
       <BrowserRouter>
         <Routes>
           <Route path="/Login" element={<Login />} />
