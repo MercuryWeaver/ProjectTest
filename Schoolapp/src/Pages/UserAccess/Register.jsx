@@ -5,19 +5,20 @@ import Icon from "../../Components/icon";
 import Hat from "../../assets/icons/hat.svg?react";
 import Lock from "../../assets/icons/lock.svg?react";
 import Email from "../../assets/icons/email.svg?react";
+import { Navigate, useNavigate } from "react-router-dom";
 
-export async function registerUser(username, password) {
-  const formData = new URLSearchParams();
-  formData.append("username", username); // NIS (siswa) atau NIP (guru)
-  formData.append("password", password);
+export async function registerUser(username, Password) {
+  const formData = {
+    nis_nip: username,
+    password: Password,
+  }
 
-  const response = await api.post("/auth/register", formData, {
+  const response = await api.post(`/auth/register`, formData, {
     headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
+      "Content-Type": "application/json",
     },
   });
 
-  localStorage.setItem("access_token", response.data.access_token);
   localStorage.setItem("user_role", response.data.role);
   return response.data;
 }
@@ -70,7 +71,7 @@ export default function RegisterPage() {
     setLoading(true);
     try {
       const data = await registerUser(username, password);
-      window.location.href = "/";
+      window.location.href = "/Login";
     } catch (err) {
       setError(
         err.response?.data?.detail ||
@@ -153,7 +154,7 @@ export default function RegisterPage() {
         <button
           type="submit"
           disabled={loading}
-          className="w-142 h-16.75 ml-auto mr-auto mb-6.25 bg-deep-blue text-98-white font-bold rounded-[15px] hover:cursor-pointer disabled:opacity-50"
+          className="w-142 h-16.75 ml-auto mr-auto mb-6.25 border-2 border-deep-blue text-deep-blue font-bold rounded-[15px] hover:cursor-pointer disabled:opacity-50"
         >
           {loading ? "Loading..." : "Register"}
         </button>

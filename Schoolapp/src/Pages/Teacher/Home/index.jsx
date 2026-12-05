@@ -22,9 +22,6 @@ const MENUS = [
 
 const STORAGE_KEY = 'user:menu';
 const PFP_STORAGE_KEY = 'user:pfpUrl';
-
-// Stable cache key — the cache holds "the current PFP", not "the PFP for URL X".
-// Using a URL-based key means every upload creates a new key and old ones go stale.
 const PFP_CACHE_KEY = 'dashboard:me';
 
 const API_BASE =
@@ -56,6 +53,15 @@ export async function getHomeroom() {
     const response = await api.get("/teacher/me/homeroom");
     return response.data;
 }
+
+// Empty homeroom shape so KelasMenu can render gracefully
+const EMPTY_HOMEROOM = {
+    class_name: '-',
+    total_student: 0,
+    major: '-',
+    homeroom_teacher: null,
+    students: [],
+};
 
 export default function SdHome() {
     const navigate = useNavigate();
@@ -141,7 +147,6 @@ export default function SdHome() {
             setPfpUrl(absolute);
             localStorage.setItem(PFP_STORAGE_KEY, absolute);
 
-            // Overwrite the stable cache entry so the header swaps immediately.
             getCachedPfp(PFP_CACHE_KEY, absolute).catch(() => {});
 
             setPendingPfp(null);
@@ -175,7 +180,18 @@ export default function SdHome() {
                 let data;
                 if (CurrentMenu === "Dashboard") data = await getTeacherDashboard();
                 else if (CurrentMenu === "Nilai") data = await getSubjects();
-                else if (CurrentMenu === "Kelas") data = await getHomeroom();
+                else if (CurrentMenu === "Kelas") {
+                    try {
+                        data = await getHomeroom();
+                    } catch (homeroomErr) {
+                        // 404 = teacher has no homeroom class. Don't bounce to /Ooops.
+                        if (homeroomErr?.response?.status === 404) {
+                            data = EMPTY_HOMEROOM;
+                        } else {
+                            throw homeroomErr;
+                        }
+                    }
+                }
 
                 if (!cancelled) {
                     setMenuData(data);
@@ -193,7 +209,10 @@ export default function SdHome() {
                 }
             } catch (err) {
                 if (cancelled) return;
-                const message = err?.message ?? String(err);
+                const message =
+                    err?.response?.data?.detail ??
+                    err?.message ??
+                    String(err);
                 setError({ message });
                 navigate("/Ooops", { state: { message }, replace: true });
             } finally {
@@ -303,16 +322,16 @@ export default function SdHome() {
                                     />
                                 </div>
                                 <div className="h-175 w-192.5 ml-19 grid grid-cols-[0.8fr_0.1fr_2.1fr] gap-y-2.5 text-[20px]">
-                                    <div>NIP</div><div>:</div><div>{profile.teacher.nip ?? 'none'}</div>
-                                    <div>Nama</div><div>:</div><div>{profile.teacher.name ?? 'none'}</div>
-                                    <div>Jurusan</div><div>:</div><div>{profile.teacher.major ?? 'none'}</div>
-                                    <div>Kelamin</div><div>:</div><div>{profile.teacher.sex ?? profile.teacher.gender ?? 'none'}</div>
-                                    <div>Email</div><div>:</div><div>{profile.teacher.email ?? 'none'}</div>
-                                    <div>Nomor Telepon</div><div>:</div><div>{profile.teacher.phone_number ?? 'none'}</div>
-                                    <div>Agama</div><div>:</div><div>{profile.teacher.faith ?? 'none'}</div>
-                                    <div>Alamat</div><div>:</div><div>{profile.teacher.address ?? 'none'}</div>
-                                    <div>Tanggal Lahir</div><div>:</div><div>{profile.teacher.dob ?? 'none'}</div>
-                                    <div>Tempat Lahir</div><div>:</div><div>{profile.teacher.pob ?? 'none'}</div>
+                                    <div>NIP</div><div>:</div><div>{profile.teacher?.nip ?? 'none'}</div>
+                                    <div>Nama</div><div>:</div><div>{profile.teacher?.name ?? 'none'}</div>
+                                    <div>Jurusan</div><div>:</div><div>{profile.teacher?.major ?? 'none'}</div>
+                                    <div>Kelamin</div><div>:</div><div>{profile.teacher?.sex ?? profile.teacher?.gender ?? 'none'}</div>
+                                    <div>Email</div><div>:</div><div>{profile.teacher?.email ?? 'none'}</div>
+                                    <div>Nomor Telepon</div><div>:</div><div>{profile.teacher?.phone_number ?? 'none'}</div>
+                                    <div>Agama</div><div>:</div><div>{profile.teacher?.faith ?? 'none'}</div>
+                                    <div>Alamat</div><div>:</div><div>{profile.teacher?.address ?? 'none'}</div>
+                                    <div>Tanggal Lahir</div><div>:</div><div>{profile.teacher?.dob ?? 'none'}</div>
+                                    <div>Tempat Lahir</div><div>:</div><div>{profile.teacher?.pob ?? 'none'}</div>
                                 </div>
                             </div>
                             <div className="flex gap-15 justify-center mt-auto mb-0">

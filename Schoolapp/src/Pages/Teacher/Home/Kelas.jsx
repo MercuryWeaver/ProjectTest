@@ -5,8 +5,17 @@ import House from '../../../assets/icons/House.svg?react';
 import Door from '../../../assets/icons/Door.svg?react';
 import SinglePerson from '../../../assets/icons/SinglePerson.svg?react';
 import placeholderimg from '../../../assets/Images/placeholder.png';
+import { Navigate, useNavigate } from "react-router-dom";
 
 export default function KelasMenu({data, loading, error}) {
+    if (loading) return <p>Loading...</p>;
+    if (error) return <p>Error: {error.message}</p>;
+    if (!data) return <Navigate to="/Ooops" replace />;
+    console.log(data);
+    return <Content data={data} />;
+}
+
+function Content({data}) {
     const [Typing, setTyping] = useState(false);
     const inputRef = useRef(null);
     const [Query, setQuery] = useState('');

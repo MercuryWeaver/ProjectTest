@@ -9,6 +9,7 @@ import placeholderimg from '../../assets/Images/placeholder.png';
 import ArrowDownThin from '../../assets/icons/ArrowDownThin.svg?react';
 import Warn from '../../assets/icons/Warn.svg?react';
 import Checkmark from '../../assets/icons/Checkmark.svg?react';
+import Trash from '../../assets/icons/trash.svg?react';
 
 export async function getDropDowns() {
     const response = await api.get("/admin/me/dropdown");
@@ -19,6 +20,7 @@ export default function GuruListMenu({ data, loading, error }) {
     if (loading) return <p>Loading...</p>;
     if (error) return <p>Error: {error.message}</p>;
     if (!data) return <Navigate to="/Ooops" replace />;
+    console.log(data);
     return <Content data={data} />;
 }
 
@@ -1010,13 +1012,12 @@ function Content({ data }) {
 
                 <div className='flex flex-col overflow-y-auto'>
                     {filteredTeachers.map((t, i) => (
-                        <div key={t.NIP ?? i} className='p-4 grid grid-cols-[0.65fr_1.65fr_1fr_1fr_1fr_0.8fr] gap-x-6 items-center'>
+                        <div key={t.NIP ?? i} className='p-4 grid grid-cols-[0.65fr_1.65fr_1fr_1fr_0.8fr] gap-x-6 items-center'>
                             {t.PP
                                 ? <img src={t.PP} alt={t.Nama} className='shrink-0 ml-8 w-22.5 h-27.75 rounded-[15px] object-cover' />
                                 : <div className='shrink-0 ml-8 w-22.5 h-27.75 rounded-[15px] bg-red-800' />}
                             <p className='text-left'>{t.Nama}</p>
                             <p className='text-center'>{t.NIP}</p>
-                            <p className='text-center'>{t.UTS ?? '-'}</p>
                             <p className='text-center'>{t.PhoneNumber ?? '-'}</p>
                             <div className='flex gap-5'>
                                 <button className='rounded-[15px] w-18 h-17 bg-yes-green hover:cursor-pointer justify-center items-center'
@@ -1032,7 +1033,7 @@ function Content({ data }) {
                                         setSelectedForDeletion(t.NIP);
                                     }}
                                 >
-                                    <Icon boxClassName='size-10' iconClassName='size-6.75' icon={EditIcon} />
+                                    <Icon boxClassName='size-10' iconClassName='size-6.75' icon={Trash} />
                                 </button>
                             </div>
                         </div>

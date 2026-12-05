@@ -80,7 +80,7 @@ export default function KelasOverviewMenu({data, loading, error}) {
                     <p className='text-98-white font-normal text-[20px] mt-5.75 ml-10.5'>Kelas</p>
                     <div className='mt-8.75 w-full flex justify-center gap-3'>
                         <Icon icon={SinglePerson} iconClassName='' boxClassName=''/>
-                        <p className='text-98-white font-bold text-[45px] text-center leading-none'>{data["class_name"]}</p>
+                        <p className='text-98-white font-bold text-[30px] text-center mt-2.5 leading-none'>{data["class_name"]}</p>
                     </div>
                     
                 </div>
@@ -96,7 +96,7 @@ export default function KelasOverviewMenu({data, loading, error}) {
                     <p className='text-98-white font-normal text-[20px] mt-5.75 ml-10.5'>Jurusan</p>
                     <div className='mt-8.75 w-full flex justify-center gap-5'>
                         <Icon icon={StackedBooks} iconClassName='' boxClassName=''/>
-                        <p className='text-98-white font-bold text-[64px] text-center h-14.5 leading-none'>{data["major"]}</p>
+                        <p className='text-98-white font-bold text-[48px] text-center h-14.5 leading-none'>{data["major"]}</p>
                     </div>
                 </div>
             </div>

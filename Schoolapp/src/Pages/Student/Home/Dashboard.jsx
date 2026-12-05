@@ -72,14 +72,17 @@ export default function StudentDashboard({ data, loading, error }) {
     if (error) return <p>Error: {error.message}</p>;
     if (!data) return <Navigate to="/Ooops" replace />;
 
+    console.log(data);
     const TahunAjaran = "2026/2027";
 
+    const completed = data.report_summary.filter(rs => rs.is_complete);
+
     const GradeGraphData = {
-        labels: data.report_summary.map((_, index) => `Smt${index + 1}`),
+        labels: completed.map((_, index) => `Smt${index + 1}`),
         datasets: [
             {
                 label: 'Grade',
-                data: data["report_summary"],
+                data: completed.map(rs => rs.average_score),
                 borderColor: '#706EE7',
                 backgroundColor: '#FFFFFF',
                 tension: 0,
@@ -210,7 +213,8 @@ export default function StudentDashboard({ data, loading, error }) {
         return () => { cancelled = true; };
     }, [selectedDaySubject]);
     
-    const isGood = hadir === 0 || hadir >= 75;
+    const isGood = hadir >= 75;
+
     const DayCarouselItems = DAYS.map((d, i) => {
         const isActive = i === activeIndex;
         return (
@@ -278,7 +282,7 @@ export default function StudentDashboard({ data, loading, error }) {
                         </div>
                         <div className='w-79 h-44.25 bg-98-white rounded-[15px] flex flex-col'>
                             <p className='text-coal-black font-normal text-[20px] mt-5.25 ml-4.75'>Semester</p>
-                            <p className='text-lesser-blue font-bold text-[64px] w-full text-center mt-4.75 h-15 leading-none'>{data["class_name"]}</p>
+                            <p className='text-lesser-blue font-bold text-[64px] w-full text-center mt-4.75 h-15 leading-none'>{data.semester}</p>
                             <p className='text-[15px] font-extralight text-ash-grey h-7.5 ml-4.75 mb-1.5 mt-auto'>Tahun Ajaran {TahunAjaran}</p>
                         </div>
                         <div className='w-79 h-44.25 bg-98-white rounded-[15px] flex flex-col'>
@@ -289,7 +293,7 @@ export default function StudentDashboard({ data, loading, error }) {
                                     boxClassName="ml-9.25 size-18"
                                     iconClassName="size-18"
                                 />
-                                <p className='text-lesser-blue font-bold text-[64px] w-50 h-15 ml-auto mt-1.25 mr-4.5 text-center leading-none '>{hadir === 0 ? 100 : hadir}%</p>
+                                <p className='text-lesser-blue font-bold text-[64px] w-50 h-15 ml-auto mt-1.25 mr-4.5 text-center leading-none '>{hadir}%</p>
                             </div>
                         </div>
                     </div>

@@ -28,7 +28,7 @@ ChartJS.register(
     Legend
 );
 
-function GraphChart() {
+function GraphChart({ data }) {
     const chartoptions = {
         responsive: true,
         maintainAspectRatio: false,
@@ -38,11 +38,11 @@ function GraphChart() {
     };
 
     const chartdata = {
-        labels: ['January', 'February', 'March', 'April', 'May'],
+        labels: (data ?? []).map((p) => `${p.entry_year}`),
         datasets: [
             {
-                label: 'Dataset 1',
-                data: [12, 9, 10, 30, 5],
+                label: 'Siswa Mendaftar',
+                data: (data ?? []).map((p) => p.total_student),
                 borderColor: 'rgb(255, 99, 132)',
                 backgroundColor: 'rgba(255, 99, 132, 0.5)',
             },
@@ -56,11 +56,12 @@ function GraphChart() {
     );
 }
 
-function DoughnutChart() {
+function DoughnutChart({data}) {
     const [activeIndex, setActiveIndex] = useState(null);
 
-    const labels = ['Red', 'Blue', 'Yellow', 'Green', 'Purple', 'Orange'];
-    const values = [12, 19, 3, 5, 2, 3];
+    const labels = (data ?? []).map(p => `${p.room_type}`);
+    const values = (data ?? []).map(p => p.total);
+
     const solidColors = ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40'];
 
     const chartoptions = {
@@ -142,7 +143,6 @@ export default function AdminDashboard({data, loading, error}) {
     if (loading) return <p>Loading...</p>;
     if (error) return <p>Error: {props.error.message}</p>;
     if (!data) return <Navigate to="/Ooops" replace />;
-    console.log(data);
     return <DashboardContent data={data} />;
 }
 
@@ -175,7 +175,6 @@ function DashboardContent({ data }) {
     // If data is already an array, use:  const allRows = Array.isArray(data) ? data : [];
     const allRows = data?.data_summary ?? [];
     const totalPages = Math.max(1, Math.ceil(allRows.length / PAGE_SIZE));
-
     useEffect(() => {
         setMaxPage(totalPages);
         if (CurPage > totalPages) setCurPage(totalPages);
@@ -187,7 +186,7 @@ function DashboardContent({ data }) {
     const isFirst = CurPage === 1;
     const isLast = CurPage === MaxPage;
     const groupAlign = isFirst ? 'justify-start' : isLast ? 'justify-end' : 'justify-center';
-    // console.log(allRows);
+
     return (
         <div className="w-383.5 h-full flex flex-col">
             {/* Banner */}
@@ -246,10 +245,10 @@ function DashboardContent({ data }) {
             {/* Charts */}
             <div className="grid grid-cols-2 gap-7.5 h-120 mt-7.5">
                 <div className="flex bg-98-white rounded-[15px] h-120">
-                    <GraphChart />
+                    <GraphChart data={data.student_per_year}/>
                 </div>
                 <div className="flex bg-98-white rounded-[15px] h-120">
-                    <DoughnutChart />
+                    <DoughnutChart data={data.rooms_by_type}/>
                 </div>
             </div>
 
