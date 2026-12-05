@@ -1,5 +1,6 @@
 import axios from "axios";
-
+// URL ORIGNAL "http://100.94.68.28:8000"
+//URL TESTING 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || "http://100.94.68.28:8000",
 });
@@ -20,6 +21,16 @@ export async function uploadProfilePhoto(fileObject) {
   const response = await api.patch("/general/me/upload_photo", formData, {
     headers: {
       "Content-Type": "multipart/form-data",
+    },
+  });
+  return response.data;
+}
+
+export async function updateReportData(FormObject) {
+  const Score = FormObject.ReportObject
+  const response = await api.put(`/teacher/me/classes/${FormObject.Class_ID}/subjects/${FormObject.Subject_ID}/scores?semester=${FormObject.semester}`, [Score], {
+    headers: {
+      "Content-Type": "application/json",
     },
   });
   return response.data;

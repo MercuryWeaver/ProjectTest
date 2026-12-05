@@ -107,7 +107,7 @@ export default function SdHome() {
         placeholderimg;
     const dataReady = !loading && !error && loadedFor === CurrentMenu && MenuData != null;
 
-   const handleSave = async () => {
+    const handleSave = async () => {
         if (!PendingPfp) {
             setViewingProfile(false);
             return;
@@ -152,7 +152,6 @@ export default function SdHome() {
         }
     };
    
-
     useEffect(() => {
         let cancelled = false;
         getStudentDashboard().then(d => {
@@ -225,7 +224,7 @@ export default function SdHome() {
                 </button>
             </div>
 
-            <div className="h-screen bg-bluish-accent-white w-399.5 flex flex-auto flex-col items-center">
+            <div className="h-full bg-bluish-accent-white w-399.5 flex flex-auto flex-col items-center">
                 <div className="flex bg-98-white flex-row shrink-0 mt-15 w-383.5 h-23 rounded-[15px] items-center mb-16">
                     <p className='font-bold text-[28px] text-sickly-blue ml-11.5'>{CurrentMenu}</p>
                     <button

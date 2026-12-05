@@ -67,7 +67,7 @@ function selectSubjectWithinHour(subjects = []) {
     }) ?? null;
 }
 
-export default function ReportMenu({ data, loading, error }) {
+export default function StudentDashboard({ data, loading, error }) {
     if (loading) return <p>Loading...</p>;
     if (error) return <p>Error: {error.message}</p>;
     if (!data) return <Navigate to="/Ooops" replace />;

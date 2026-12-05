@@ -1,35 +1,105 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import ReportIcon from '../../assets/icons/report.svg?react';
 import ClassIcon from '../../assets/icons/community.svg?react';
 import HatIcon from '../../assets/icons/hat.svg?react';
 import DashboardIcon from '../../assets/icons/cross-sqr.svg?react';
 import Icon from '../../Components/icon';
-
+import api from '../../api/SchoolApi';
+import LoadingAlert from "../../Components/Loading";
+import placeholderimg from '../../assets/Images/placeholder.png';
 import DashboardMenu from './Dashboard'
+import { Logout } from '../../utils/UserAccess';
+
+export async function getAdminDashboard() {
+    const response = await api.get("/admin/me/dashbord");
+    return response.data;
+}
 
 const MENUS = [
     { key: "Dashboard", Menu: DashboardMenu},
+    { key: "Pendaftaran", Menu: DashboardMenu},
+    { key: "MappingKelas", Menu: DashboardMenu},
+    { key: "JadwalKelas", Menu: DashboardMenu},
+    { key: "JadwalGuru", Menu: DashboardMenu},
+    { key: "Siswa", Menu: DashboardMenu},
+    { key: "Guru", Menu: DashboardMenu},
+    { key: "Ruangan", Menu: DashboardMenu},
 ];
 
 const STORAGE_KEY = 'user:menu';
 
 export default function AdminHome() {
+    const navigate = useNavigate();
+    const [XpanDrop, setXpanDrop] = useState(false);
+    const [MenuData, setMenuData] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+    const [loadedFor, setLoadedFor] = useState(null);
     const [CurrentMenu, SetSelected] = useState(() => {
         const saved = localStorage.getItem(STORAGE_KEY);
         return MENUS.some(m => m.key === saved) ? saved : 'Dashboard';
     });
 
     const selectMenu = (key) => {
+        if (key === CurrentMenu) return;
         SetSelected(key);
+        setMenuData(null);
+        setLoadedFor(null);
+        setLoading(true);
+        setError(null);
         localStorage.setItem(STORAGE_KEY, key);
     };
 
     const { Menu } = MENUS.find(m => m.key === CurrentMenu) ?? MENUS[0];
+    const dataReady = !loading && !error && loadedFor === CurrentMenu && MenuData != null;
 
+    useEffect(() => {
+        let cancelled = false;
+        async function load() {
+            setLoading(true);
+            setError(null);
+            setMenuData(null);
+            try {
+                let data;
+
+                if (CurrentMenu === "Dashboard") data = await getAdminDashboard();
+                else if (CurrentMenu === "Pendaftaran") data = await getAdminDashboard();
+                else if (CurrentMenu === "MappingKelas") data = await getAdminDashboard();
+    
+                if (!cancelled) {
+                    console.log(data);
+                    setMenuData(data);
+                    setLoadedFor(CurrentMenu);
+                }
+            } catch (err) {
+                if (cancelled) return;
+                const message = err?.message ?? String(err);
+                setError({ message });
+                navigate("/Ooops", { state: { message }, replace: true });
+            } finally {
+                if (!cancelled) setLoading(false);
+            }
+        }
+        load();
+        return () => { cancelled = true; };
+    }, [CurrentMenu, navigate]);
+
+    const ProfileButtons = (
+        <div className="flex flex-col">
+            <button
+                onClick={() => {
+                Logout();
+                navigate("/Login", { replace: true });
+                }}
+                className={`text-98-white transition-colors duration-200 w-full h-15 hover:cursor-pointer bg-no-red hover:bg-no-red/95`}
+            >Log Out</button>
+        </div>
+    );
 
     return (
-        <div className="h-screen w-screen flex-row flex">
-            <div className="h-screen bg-98-white w-80.5 flex-auto flex-col items-center flex gap-7.75 rounded-[15px]">
+        <div className="h-full w-full flex-row flex">
+            <div className="h-full bg-98-white w-80.5 flex-auto flex-col items-center flex gap-7.75 rounded-[15px]">
                 <div className='flex-row flex w-58.25 h-21.75 mt-10.25 gap-4 items-end mb-20.75'>
                     <Icon icon={HatIcon} boxClassName='h-16 w-18 shrink-0' iconClassName='h-16 w-18 shrink-0'/>
                     <p className='font-bold text-[32px] bg-linear-to-b from-light-blue to-deep-blue bg-clip-text text-transparent'>SMA 1 Konoha</p>
@@ -40,23 +110,50 @@ export default function AdminHome() {
                     <p className='font-light text-base ml-1.5'>Dashboard</p>
                 </button>
 
-                <button data-active={CurrentMenu === "Rapot"} onClick={() => selectMenu("Rapot")} className='group transition-colors duration-100 hover:cursor-pointer data-[active=true]:cursor-default flex-row flex w-63.75 h-15.25 bg-transparent text-coal-black data-[active=true]:bg-deep-blue data-[active=true]:text-98-white rounded-[15px] items-center'>
+                <button data-active={CurrentMenu === "Pendaftaran"} onClick={() => selectMenu("Pendaftaran")} className='group transition-colors duration-100 hover:cursor-pointer data-[active=true]:cursor-default flex-row flex w-63.75 h-15.25 bg-transparent text-coal-black data-[active=true]:bg-deep-blue data-[active=true]:text-98-white rounded-[15px] items-center'>
                     <Icon icon={ReportIcon} boxClassName='ml-10.25 h-7.5 w-7.5 shrink-0' iconClassName='transition-[fill] duration-100 [&_path]:fill-coal-black group-data-[active=true]:[&_path]:fill-98-white h-[22.5] w-[22.5] shrink-0'/>
                     <p className='font-light text-base ml-1.5'>Rapot</p>
                 </button>
 
-                <button data-active={CurrentMenu === "Kelas"} onClick={() => selectMenu("Kelas")} className='group transition-colors duration-100 hover:cursor-pointer data-[active=true]:cursor-default flex-row flex w-63.75 h-15.25 bg-transparent text-coal-black data-[active=true]:bg-deep-blue data-[active=true]:text-98-white rounded-[15px] items-center'>
+                <button data-active={CurrentMenu === "MappingKelas"} onClick={() => selectMenu("MappingKelas")} className='group transition-colors duration-100 hover:cursor-pointer data-[active=true]:cursor-default flex-row flex w-63.75 h-15.25 bg-transparent text-coal-black data-[active=true]:bg-deep-blue data-[active=true]:text-98-white rounded-[15px] items-center'>
                     <Icon icon={ClassIcon} boxClassName='ml-10.25 h-7.5 w-7.5 shrink-0' iconClassName='transition-[fill] duration-100 [&_path]:fill-coal-black group-data-[active=true]:[&_path]:fill-98-white h-[22.5] w-[22.5] shrink-0'/>
                     <p className='font-light text-base ml-1.5'>Kelas</p>
                 </button>
             </div>
 
-            <div className="h-screen bg-bluish-accent-white w-399.5 flex flex-auto flex-col items-center" >
+            <div className="h-full bg-bluish-accent-white w-399.5 flex flex-auto flex-col items-center">
                 <div className="flex bg-98-white flex-row shrink-0 mt-15 w-383.5 h-23 rounded-[15px] items-center mb-16">
                     <p className='font-bold text-[28px] text-sickly-blue ml-11.5'>{CurrentMenu}</p>
-                    <div className='rounded-full bg-sickly-blue w-13.75 h-13.75 ml-auto mr-15'></div>
+                    <button
+                        onClick={() => setXpanDrop(v => !v)}
+                        className="ml-auto mr-15 hover:cursor-pointer"
+                    >
+                        <img
+                            className='rounded-full bg-sickly-blue w-13.75 h-13.75 object-cover'
+                            src={placeholderimg}
+                            alt="Profile"
+                            onError={(e) => {
+                                e.currentTarget.onerror = null;
+                                e.currentTarget.src = placeholderimg;
+                            }}
+                        />
+                    </button>
+                    <div
+                    className={`absolute top-35 left-428 w-43.75 z-40 grid transition-[grid-template-rows] duration-150 ease-out ${
+                            XpanDrop ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+                        }`}
+                    >
+                    <div className="overflow-hidden rounded-b-[15px] shadow-lg bg-98-white">
+                        {ProfileButtons}
+                    </div>
+                    </div>
                 </div>
-                <Menu/>
+
+                {!dataReady ? (
+                    loading ? <LoadingAlert /> : error ? <p>Error: {error.message}</p> : null
+                ) : (
+                    <Menu data={MenuData} loading={false} error={null} />
+                )}
             </div>
         </div>
     );

@@ -1,199 +1,302 @@
 import Icon from '../../Components/icon';
 import SP from '../../assets/icons/SinglePerson.svg?react';
-import ThreeP from '../../assets/icons/community.svg?react';
-import FieldSport from '../../assets/icons/FieldSport.svg?react';
+import ThreeP from '../../assets/icons/3People.svg?react';
 import TeachBoard from '../../assets/icons/TeachingBoard.svg?react';
-import Teachers from '../../assets/icons/Teaching.svg?react';
-import RoomSqr from '../../assets/icons/Sqr_Sqr.svg?react';
-
-
+import CVThing from '../../assets/icons/CVFileThing.svg?react';
+import { Doughnut, Line } from 'react-chartjs-2';
 import Amogus from '../../assets/icons/AmogusBanner.png';
-import React, { useEffectEvent, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Navigate } from 'react-router-dom';
+import {
+    Chart as ChartJS,
+    ArcElement,
+    LineElement,
+    PointElement,
+    CategoryScale,
+    LinearScale,
+    Tooltip,
+    Legend,
+} from 'chart.js';
 
-export default function ReportMenu() {
-    useEffect(() => {
-        fetch("http://100.127.170.35:8000")
-            .then((res) => res.json())
-            .then((json) => {
-                setItems(json);
-                setDataIsLoaded(true);
-            });
-    }, []);
-    var CurrentUser = "Paramartha";
-    var CurrentKelas = 'XI IPA3';
-    var KehadiranTotal = 100;
-    var KehadiranHadir = 80;
-    var CurrentSemester = "1";
-    var TahunAjaran = "2026/2027";
+ChartJS.register(
+    ArcElement,
+    LineElement,
+    PointElement,
+    CategoryScale,
+    LinearScale,
+    Tooltip,
+    Legend
+);
 
-    const GradeGraphData = {
-    labels: ['Smt1', 'Smt2', 'Smt3', 'Smt4', 'Smt5', 'Smt6'],
-    datasets: [
-        {
-        label: 'Grade',
-        data: [80, 95, 78, 79, 80, 82],
-        borderColor: '#706EE7',
-        backgroundColor: '#FFFFFF',
-        tension: 0,
-        fill: false,
-        },
-    ],
-    };
-
-    const GradeGraphOptions = {
-        plugins: { legend: { display: false } },
-        scales: {
-            y: {
-                min: 0,
-                max: 100,
-                afterFit: (scale) => { scale.width = 45; }
-            }
+function GraphChart() {
+    const chartoptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { position: 'top' },
         },
     };
 
-    const Time_Code = [
-        {key: "A", Time: "7:30-8:30"},
-        {key: "B", Time: "8:30-9:30"},
-        {key: "C", Time: "10:30-11:30"},
-        {key: "D", Time: "11:30-12:30"},
-        {key: "E", Time: "13:30-14:30"},
-    ];
-
-    const Schedule_Days = [
-        {key: "Senin", Subjects: [{Time: "A", name: "SubjectName", teacher: "TeacherName"}, {Time: "B", name: "RR", teacher: "TeacherName"}, {Time: "C", name: "SubjectName", teacher: "TeacherName"}, {Time: "D", name: "SubjectName", teacher: "TeacherName"}, {Time: "E", name: "SubjectName", teacher: "TeacherName"}]},
-        {key: "Selasa", Subjects: [{Time: "A", name: "SubjectName", teacher: "TeacherName"}, {Time: "B", name: "TT", teacher: "TeacherName"}, {Time: "C", name: "SubjectName", teacher: "TeacherName"}, {Time: "D", name: "SubjectName", teacher: "TeacherName"}, {Time: "E", name: "SubjectName", teacher: "TeacherName"}]},
-        {key: "Rabu", Subjects: [{Time: "A", name: "SubjectName", teacher: "TeacherName"}, {Time: "B", name: "ZZ", teacher: "TeacherName"}, {Time: "C", name: "SubjectName", teacher: "TeacherName"}, {Time: "D", name: "SubjectName", teacher: "TeacherName"}, {Time: "E", name: "SubjectName", teacher: "TeacherName"}]},
-        {key: "Kamis", Subjects: [{Time: "A", name: "SubjectName", teacher: "TeacherName"}, {Time: "B", name: "BB", teacher: "TeacherName"}, {Time: "C", name: "SubjectName", teacher: "TeacherName"}, {Time: "D", name: "SubjectName", teacher: "TeacherName"}, {Time: "E", name: "SubjectName", teacher: "TeacherName"}]},
-        {key: "Jumat", Subjects: [{Time: "A", name: "SubjectName", teacher: "TeacherName"}, {Time: "B", name: "GG", teacher: "TeacherName"}, {Time: "C", name: "SubjectName", teacher: "TeacherName"}, {Time: "D", name: "SubjectName", teacher: "TeacherName"}, {Time: "E", name: "SubjectName", teacher: "TeacherName"}]},
-    ];
-
-    function getCurrentTimeAndDay() {
-        const now = new Date();
-        const days = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
-        const day = days[now.getDay()];
-        const hours   = String(now.getHours()).padStart(2, "0");
-        const minutes = String(now.getMinutes()).padStart(2, "0");
-        const seconds = String(now.getSeconds()).padStart(2, "0");
-
-        return {
-            day,
-            time: `${hours}:${minutes}`,
-            timeWithSeconds: `${hours}:${minutes}:${seconds}`,
-            date: now.toLocaleDateString("id-ID", {
-                day: "numeric", month: "long", year: "numeric"
-            }),
-            raw: now,
-        };
-    }
-
-    const { day, time, date } = getCurrentTimeAndDay();
-
-    function selectSubjectWithinHour(subjects = []) {
-        const now = new Date();
-        const currentMinutes = now.getHours() * 60 + now.getMinutes();
-
-        const found = subjects.find((subject) => {
-            const timeCode = Time_Code.find(t => t.key === subject.Time);
-            if (!timeCode) return false;
-
-            const [start, end] = timeCode.Time.split("-").map(s => s.trim());
-            const toMinutes = (t) => {
-                const [h, m] = t.split(":").map(Number);
-                return h * 60 + m;
-            };
-            console.log(currentMinutes +" "+ toMinutes(start) +" "+ toMinutes(end));
-
-            return currentMinutes >= toMinutes(start) && currentMinutes < toMinutes(end);
-        }) ?? null;
-
-        return found;
-    }
-
-    function getSubjectForDay() {
-        const todayKey = (day === "Minggu" || day === "Sabtu") ? "Senin" : day;
-        const todayEntry = Schedule_Days.find(d => d.key === todayKey);
-
-        if (!todayEntry) {
-            return { DaySchedule: [], Selected: null };
-        }
-        
-        if (day === "Minggu" || day === "Sabtu") {
-            console.log("hi");
-            return { DaySchedule: todayEntry.Subjects, Selected: null };
-        }
-
-        return {
-            DaySchedule: todayEntry.Subjects,
-            Selected: selectSubjectWithinHour(todayEntry.Subjects),
-        };
-    }
-
-    const defaultSelectedDay = (day === "Minggu" || day === "Sabtu") ? "Senin" : day;
-    const defaultIdx = Math.max(0, Schedule_Days.findIndex(d => d.key === defaultSelectedDay));
-
-    const [selectedDay, setSelectedDay] = useState(defaultSelectedDay);
-    const [activeIndex, setActiveIndex] = useState(defaultIdx);
-
-    const selectedDayEntry = Schedule_Days.find(d => d.key === selectedDay);
-    const selectedDaySubjects = selectedDayEntry?.Subjects ?? [];
-
-    const [SelectedDaySchedule, setSelectedDaySchedule] = useState(getSubjectForDay().Selected);
-    console.log(getSubjectForDay())
-    const [hadir, setHadir] = useState(KehadiranHadir);
-    const [total, setTotal] = useState(KehadiranTotal);
-
-    const DayCarouselItems = Schedule_Days.map((d, i) => {
-        const isActive = i === activeIndex;
-        return (
-            <div
-                key={d.key}
-                className={
-                    isActive
-                        ? "transition-colors duration-500 flex items-center justify-center h-full w-full text-bluish-accent-white rounded-[15px] bg-clip-padding bg-linear-to-b from-light-blue to-deep-blue border border-transparent"
-                        : "hover:cursor-pointer transition-colors duration-100 flex items-center justify-center h-full w-full text-deep-blue rounded-[15px] bg-transparent border border-light-blue"
-                }
-            >
-                {d.key}
-            </div>
-        );
-    });
-
-    useEffect(() => {
-        const timer = setInterval(() => {
-            setHadir(KehadiranHadir);   // read the module vars fresh each tick
-            setTotal(KehadiranTotal);
-        }, 1000);
-        return () => clearInterval(timer);
-    }, []);
-
-    const isGood = total > 0 && hadir / total > 0.75;
-    const percent = total > 0 ? (hadir / total * 100).toFixed(0) : 0;
-
-    console.log(Time_Code.find(t => t.key === selectedDaySubjects.Time)?.Time);
-    console.log(Time_Code.find(t => t.key === selectedDaySubjects.Time)?.Time);
+    const chartdata = {
+        labels: ['January', 'February', 'March', 'April', 'May'],
+        datasets: [
+            {
+                label: 'Dataset 1',
+                data: [12, 9, 10, 30, 5],
+                borderColor: 'rgb(255, 99, 132)',
+                backgroundColor: 'rgba(255, 99, 132, 0.5)',
+            },
+        ],
+    };
 
     return (
-        <div className="w-383.5 h-full flex flex-col gap-8">
-            <div className='flex flex-row'>
-                <div 
-                    className='h-61.75 w-full text-98-white flex-col gap-3.75 flex rounded-[15px] pl-7.5 pt-15'
-                    style={{backgroundImage: `url(${Amogus}), linear-gradient(to right, var(--color-light-blue), var(--color-deep-blue))`, backgroundRepeat: 'no-repeat', backgroundPosition: 'right 0, 0 0'}}
+        <div className="w-187.5 h-120 p-4 mb-auto">
+            <Line options={chartoptions} data={chartdata} />
+        </div>
+    );
+}
+
+function DoughnutChart() {
+    const [activeIndex, setActiveIndex] = useState(null);
+
+    const labels = ['Red', 'Blue', 'Yellow', 'Green', 'Purple', 'Orange'];
+    const values = [12, 19, 3, 5, 2, 3];
+    const solidColors = ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40'];
+
+    const chartoptions = {
+        maintainAspectRatio: false,
+        responsive: true,
+        cutout: '65%',
+        plugins: {
+            legend: { position: 'bottom' },
+            tooltip: { enabled: false },
+        },
+        onHover: (event, elements) => {
+            setActiveIndex(elements.length ? elements[0].index : null);
+        },
+    };
+
+    const chartdata = {
+        labels,
+        datasets: [
+            {
+                label: '# of Votes',
+                data: values,
+                backgroundColor: solidColors.map((color, i) =>
+                    activeIndex === null || activeIndex === i ? color : `${color}40`
+                ),
+                borderWidth: 0,
+                hoverOffset: 25,
+                offset:
+                    activeIndex !== null
+                        ? solidColors.map((_, i) => (i === activeIndex ? 25 : 0))
+                        : 0,
+            },
+        ],
+    };
+
+    const total = values.reduce((a, b) => a + b, 0);
+
+    return (
+        <div
+            className="w-187.5 h-120 ml-auto mr-auto relative"
+            onMouseLeave={() => setActiveIndex(null)}
+        >
+            <Doughnut options={chartoptions} data={chartdata} />
+
+            {/* Center label — pointer-events-none so it never blocks hover */}
+            <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                {activeIndex !== null ? (
+                    <>
+                        <span className="text-sm text-gray-500">{labels[activeIndex]}</span>
+                        <span className="text-3xl font-bold">{values[activeIndex]}</span>
+                        <span className="text-xs text-gray-400">
+                            {((values[activeIndex] / total) * 100).toFixed(1)}%
+                        </span>
+                    </>
+                ) : (
+                    <>
+                        <span className="text-sm text-gray-500">Total</span>
+                        <span className="text-3xl font-bold">{total}</span>
+                    </>
+                )}
+            </div>
+        </div>
+    );
+}
+
+const PAGE_SIZE = 3;
+
+// Max 3 buttons.
+// - first page selected   -> [1, 2, 3]              flush left
+// - last page selected    -> [max-2, max-1, max]     flush right
+// - anything in between   -> [cur-1, cur, cur+1]     centered
+function getPageWindow(cur, max) {
+    if (max <= 3) return Array.from({ length: max }, (_, i) => i + 1);
+    if (cur === 1) return [1, 2, 3];
+    if (cur === max) return [max - 2, max - 1, max];
+    return [cur - 1, cur, cur + 1];
+}
+
+export default function AdminDashboard({data, loading, error}) {
+    if (loading) return <p>Loading...</p>;
+    if (error) return <p>Error: {props.error.message}</p>;
+    if (!data) return <Navigate to="/Ooops" replace />;
+    console.log(data);
+    return <DashboardContent data={data} />;
+}
+
+function DashboardContent({ data }) {
+    const [CurPage, setCurPage] = useState(1);
+    const [MaxPage, setMaxPage] = useState(1);
+    const [now, setNow] = useState(() => new Date());
+
+    useEffect(() => {
+        const id = setInterval(() => setNow(new Date()), 1000);
+        return () => clearInterval(id);
+    }, []);
+
+    const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    const day = days[now.getDay()];
+    const time = now.toLocaleTimeString('id-ID', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+    });
+
+    const date = now.toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+    });
+
+    // ---- Pagination wiring ----
+    // Adjust `allRows` to match the actual shape of `data`.
+    // If data is already an array, use:  const allRows = Array.isArray(data) ? data : [];
+    const allRows = data?.data_summary ?? [];
+    const totalPages = Math.max(1, Math.ceil(allRows.length / PAGE_SIZE));
+
+    useEffect(() => {
+        setMaxPage(totalPages);
+        if (CurPage > totalPages) setCurPage(totalPages);
+    }, [totalPages, CurPage]);
+
+    const start = (CurPage - 1) * PAGE_SIZE;
+    const visibleRows = allRows.slice(start, start + PAGE_SIZE);
+    const pageWindow = getPageWindow(CurPage, MaxPage);
+    const isFirst = CurPage === 1;
+    const isLast = CurPage === MaxPage;
+    const groupAlign = isFirst ? 'justify-start' : isLast ? 'justify-end' : 'justify-center';
+    // console.log(allRows);
+    return (
+        <div className="w-383.5 h-full flex flex-col">
+            {/* Banner */}
+            <div className="flex flex-row">
+                <div
+                    className="h-61.75 w-full text-98-white flex-col gap-3.75 flex rounded-[15px] pl-7.5 pt-15"
+                    style={{
+                        backgroundImage: `url(${Amogus}), linear-gradient(to right, var(--color-light-blue), var(--color-deep-blue))`,
+                        backgroundRepeat: 'no-repeat',
+                        backgroundPosition: 'right 0, 0 0',
+                    }}
                 >
-                    <p className=' font-bold text-5xl'>Selamat Datang, {CurrentUser}</p>
-                    <p className=' font-extralight text-2xl'>{date}</p>
-                    <p className='font-normal text-2xl'>Satu jam belajar hari ini adalah investasi besar untuk masa depanmu</p>
+                    <p className="font-bold text-5xl">Selamat Datang, </p>
+                    <p className="font-extralight text-2xl">{date}</p>
+                    <p className="font-normal text-2xl">
+                        Satu jam belajar hari ini adalah investasi besar untuk masa depanmu
+                    </p>
                 </div>
-                <button></button>
             </div>
 
-            <div className='grid grid-cols-4 gap-[32.5px]'>
-                <div>
-                    <p></p>
-                    <div>
-                        <Icon icon={single}/>
+            {/* Stat cards */}
+            <div className="grid grid-cols-4 shrink-0 gap-[32.5px] h-45 mt-5.75">
+                <div className="flex flex-col bg-98-white rounded-[15px] gap-4.25">
+                    <p className="text-[20px] text-coal-black ml-6.5 mt-5.25">Total Siswa</p>
+                    <div className='flex w-full h-17.75 justify-center items-center gap-2.5'>
+                        <Icon icon={SP} iconClassName='[&_path]:fill-deep-blue' boxClassName=''/>
+                        <p className='text-[70px] font-bold leading-none text-deep-blue'>{data.total_student}</p>
+                    </div>
+                </div>
+
+                <div className="flex flex-col bg-98-white rounded-[15px] gap-4.25">
+                    <p className="text-[20px] text-coal-black ml-6.5 mt-5.25">Total Guru</p>
+                    <div className='flex w-full h-17.75 justify-center items-center gap-2.5'>
+                        <Icon icon={TeachBoard} iconClassName='' boxClassName='w-17.5 h-14' />
+                        <p className='text-[70px] font-bold leading-none text-deep-blue'>{data.total_class}</p>
+                    </div>
+                </div>
+
+                <div className="flex flex-col bg-98-white rounded-[15px] gap-4.25">
+                    <p className="text-[20px] text-coal-black ml-6.5 mt-5.25">Total Guru</p>
+                    <div className='flex w-full h-17.75 justify-center items-center gap-2.5'>
+                        <Icon icon={ThreeP} iconClassName='' boxClassName='w-16.75 h-11.75'/>
+                        <p className='text-[70px] font-bold leading-none text-deep-blue'>{data.total_teacher}</p>
+                    </div>
+                </div>
+
+                <div className="flex flex-col bg-98-white rounded-[15px] gap-4.25">
+                    <p className="text-[20px] text-coal-black ml-6.5 mt-5.25">Total Guru</p>
+                    <div className='flex w-full h-17.75 justify-center items-center gap-2.5'>
+                        <Icon icon={CVThing} iconClassName='' boxClassName='w-17.5 h-14' />
+                        <p className='text-[30px] font-bold leading-none text-deep-blue'>{data.curriculum_name}</p>
+                    </div>
+                </div>
+            </div>
+
+            {/* Charts */}
+            <div className="grid grid-cols-2 gap-7.5 h-120 mt-7.5">
+                <div className="flex bg-98-white rounded-[15px] h-120">
+                    <GraphChart />
+                </div>
+                <div className="flex bg-98-white rounded-[15px] h-120">
+                    <DoughnutChart />
+                </div>
+            </div>
+
+            {/* Table */}
+            <div className="mt-7.5 h-90.5 pl-7.5 pr-7.5 justify-center">
+                <div className="bg-linear-to-r from-deep-blue from-12% via-light-blue via-45% to-deep-blue to-82% w-full rounded-[15px] h-15 grid gap-5 grid-cols-[1fr_1fr_1fr_1fr] items-center text-center text-[20px] text-98-white">
+                    <p>Jurusan</p>
+                    <p>Kelas</p>
+                    <p>Total Siswa</p>
+                    <p>Total Kelas</p>
+                </div>
+
+                <div className="mt-7.5 h-50.75 w-full flex flex-col gap-2.5">
+                    {visibleRows.map((row, i) => (
+                        <div
+                            key={row.id ?? i}
+                            className=" bg-98-white h-15 grid grid-cols-[1fr_1fr_1fr_1fr] gap-x-5
+                            items-center text-center text-[20px] text-coal-black
+                            "
+                        >
+                            <p>{row.major}</p>
+                            <p>{row.grade}</p>
+                            <p>{row.total_student   }</p>
+                            <p>{row.total_class}</p>
+                        </div>
+                    ))}
+                </div>
+
+                {/* Page selector — max 3, flush-left at first page, flush-right at last */}
+                <div className="w-full h-15 flex items-center justify-center">
+                    <div className={`w-34 flex items-center gap-2 ${groupAlign}`}>
+                        {pageWindow.map((p) => (
+                            <button
+                                key={p}
+                                onClick={() => setCurPage(p)}
+                                className={`w-10 h-10 rounded-full transition-colors ${
+                                    p === CurPage
+                                        ? 'bg-deep-blue text-98-white'
+                                        : 'bg-98-white text-coal-black'
+                                }`}
+                            >
+                                {p}
+                            </button>
+                        ))}
                     </div>
                 </div>
             </div>
         </div>
-    )
+    );
 }

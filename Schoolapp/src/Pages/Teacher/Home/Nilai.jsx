@@ -1,8 +1,9 @@
 import Icon from '../../../Components/icon';
 import { useState, useRef, useEffect } from 'react';
 import FolderWriteIcon from '../../../assets/icons/GraphFile.svg?react';
+import EditIcon from '../../../assets/icons/Edit.svg?react';
 import Maglass from '../../../assets/icons/Glass.svg?react';
-import api from "../../../api/SchoolApi";
+import api, { updateReportData } from "../../../api/SchoolApi";
 import { Navigate } from "react-router-dom";
 
 export async function getClasses(sub_id) {
@@ -15,7 +16,149 @@ export async function getSemesters(sub_id, class_id) {
         api.get(`/teacher/me/classes/${class_id}/subjects/${sub_id}/scores?semester=1`),
         api.get(`/teacher/me/classes/${class_id}/subjects/${sub_id}/scores?semester=2`),
     ]);
+
     return { semester1: sem1.data, semester2: sem2.data };
+}
+
+function EditMenu({ Student, onClose, onSaved, Sub_ID, Kelas, Semester }) {
+    const [saving, setSaving] = useState(false);
+    const [saveError, setSaveError] = useState(null);
+
+    const initial = {
+        Tugas: String(Student?.Tugas ?? ''),
+        UTS:   String(Student?.UTS   ?? ''),
+        UAS:   String(Student?.UAS   ?? ''),
+        Notes: String(Student?.Notes ?? ''),
+    };
+
+    const [Tugas, setTugas] = useState(initial.Tugas);
+    const [UTS,   setUTS]   = useState(initial.UTS);
+    const [UAS,   setUAS]   = useState(initial.UAS);
+    const [Notes, setNotes] = useState(initial.Notes);
+
+    const dirtyClass = (value, original) => value === original ? 'text-coal-black' : 'text-ash-grey';
+
+    const SaveReport = async () => {
+        if (!Student?.NIS) {
+            alert("NIS siswa tidak ditemukan");
+            return;
+        }
+
+        const UpdateData = {
+            nis: Student.NIS,
+            uts: Number(UTS) || 0,
+            uas: Number(UAS) || 0,
+            tugas: Number(Tugas) || 0,
+            teacher_note: Notes ?? '',
+        };
+
+        const FormPayload = {
+            ReportObject: UpdateData,
+            Subject_ID: Sub_ID,
+            Class_ID: Kelas,
+            semester: Semester,
+        };
+
+        try {
+            setSaving(true);
+            setSaveError(null);
+            const result = await updateReportData(FormPayload);
+            console.log("report update response:", result);
+            onSaved?.();
+            onClose?.();
+        } catch (err) {
+            console.error("report update failed:", err);
+            const detail = err?.response?.data?.detail;
+
+            if (Array.isArray(detail)) {
+                console.error("validation errors:", detail);
+                setSaveError(detail.map(d => `${d.loc?.join('.')}: ${d.msg}`).join('; '));
+            } else {
+                setSaveError(typeof detail === "string" ? detail : "Update gagal. Coba lagi.");
+            }
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    return (
+        <div className="flex fixed inset-0 z-50 bg-ash-grey/30">
+            <div className='flex flex-col w-202.5 h-112.5 m-auto z-50 bg-98-white rounded-[15px] overflow-hidden'>
+                <div className='flex rounded-t-[15px] w-230 h-22.5 bg-linear-to-r from-light-blue to-deep-blue'>
+                    <p className='ml-8.5 mt-7.5 text-98-white text-[20px]'>
+                        Editing {Student?.Nama ?? '-'}
+                    </p>
+                </div>
+                <div className='flex ml-15 mr-15 mt-7.5 mb-7.5 gap-12.5'>
+                    <div className='w-47.5 h-37.5 grid grid-cols-[0.4fr_0.1fr_2.5fr] gap-5 text-[20px]'>
+                        <p>Tugas</p><p>:</p>
+                        <div className='rounded-[15px] border-2 border-pale-blue box-border pl-5 pr-5'>
+                            <input
+                                value={Tugas}
+                                onChange={(e) => setTugas(e.target.value)}
+                                className={`h-full w-full focus:outline-none text-[20px] font-normal ${dirtyClass(Tugas, initial.Tugas)}`}
+                            />
+                        </div>
+
+                        <p>UTS</p><p>:</p>
+                        <div className='flex items-start rounded-[15px] border-2 box-border border-pale-blue pl-5 pr-5'>
+                            <input
+                                value={UTS}
+                                onChange={(e) => setUTS(e.target.value)}
+                                className={`h-full w-full focus:outline-none text-[20px] font-normal ${dirtyClass(UTS, initial.UTS)}`}
+                            />
+                        </div>
+                    
+                        <p>UAS</p><p>:</p>
+                        <div className='flex items-start rounded-[15px] border-2 box-border border-pale-blue pl-5 pr-5'>
+                            <input
+                                value={UAS}
+                                onChange={(e) => setUAS(e.target.value)}
+                                className={`h-full w-full focus:outline-none text-[20px] font-normal ${dirtyClass(UAS, initial.UAS)}`}
+                            />
+                        </div>
+                    </div>
+                    <div className='flex flex-col w-112.5 h-52.5 text-[20px]'>
+                        <p className='w-full'>Note :</p>
+                        <div className='flex w-112.5 h-42.5 items-start rounded-[15px] border-2 box-border border-pale-blue pl-5 pr-5 pt-6'>
+                            <textarea
+                                value={Notes}
+                                onChange={(e) => setNotes(e.target.value)}
+                                className={`h-full w-full resize-none bg-transparent focus:outline-none font-normal leading-tight ${dirtyClass(Notes, initial.Notes)}`}
+                                rows={1}
+                            />
+                        </div>
+                    </div>
+                </div>
+                
+                    
+                
+
+                {saveError && (
+                    <p className='px-7.5 text-no-red text-sm'>{saveError}</p>
+                )}
+
+                <div className='flex w-full gap-30 justify-center mb-8 mt-auto text-white text-[20px] font-medium'>
+                    <button
+                        type="button"
+                        disabled={saving}
+                        onClick={onClose}
+                        className='hover:cursor-pointer disabled:opacity-50 rounded-[15px] w-75 h-15 bg-no-red'
+                    >
+                        <p>Batal</p>
+                    </button>
+                    <button
+                        type="button"
+                        disabled={saving}
+                        onClick={SaveReport}
+                        className='hover:cursor-pointer disabled:opacity-50 rounded-[15px] w-75 h-15 bg-yes-green'
+                    >
+                        <p>{saving ? "Menyimpan..." : "Simpan"}</p>
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
 }
 
 export default function ReportMenu({ data, loading, error }) {
@@ -26,13 +169,14 @@ export default function ReportMenu({ data, loading, error }) {
     const [Query, setQuery] = useState('');
     const [Search, setSearch] = useState('');
     const [Classes, setClasses] = useState(null);
+    const [EditingId, setEditingId] = useState(null);
 
-    // Scores state per semester
     const [Scores, setScores] = useState({ semester1: null, semester2: null });
     const [ScoresLoading, setScoresLoading] = useState(false);
     const [ScoresError, setScoresError] = useState(null);
-    const [ActiveSemester, setActiveSemester] = useState(1); // 1 or 2
-    const [Editing, setEditing] = useState(false); // 1 or 2
+    const [ActiveSemester, setActiveSemester] = useState(1);
+    const [Editing, setEditing] = useState(false);
+
     // Fetch classes when subject changes
     useEffect(() => {
         if (!SelectedSubject?.subject_id) {
@@ -75,7 +219,6 @@ export default function ReportMenu({ data, loading, error }) {
     // Pick which semester's list to show
     const semesterKey = ActiveSemester === 1 ? 'semester1' : 'semester2';
     const studentsRaw = Scores[semesterKey] ?? [];
-
     // Normalize field names — adjust based on your API shape
     const Students = studentsRaw.map(s => ({
         NIS: s.nis ?? s.NIS ?? s.student_nis,
@@ -83,7 +226,8 @@ export default function ReportMenu({ data, loading, error }) {
         PP: s.profile_picture ?? null,
         UTS: s.uts ?? s.UTS ?? null,
         UAS: s.uas ?? s.UAS ?? null,
-        Tugas: s.tugas ?? s.assignment ?? s.Tugas ?? null,
+        Tugas: s.tugas ?? null,
+        Notes: s.teacher_note ?? null,
     }));
 
     const q = Search.trim().toLowerCase();
@@ -120,40 +264,6 @@ export default function ReportMenu({ data, loading, error }) {
             <p className="font-light text-2xl text-lesser-blue ml-21.75">{c.class_name}</p>
         </button>
     )) : null;
-
-    const EditMenu = (
-        <div className="flex fixed inset-0 z-50 bg-ash-grey/30">
-            <div className='flex flex-col w-150.25 h-128 m-auto z-50 bg-98-white rounded-[15px]'>
-                <div className='flex rounded-t-[15px] h-22.5 bg-linear-to-r from-98-white to-deep-blue'>
-                    <p className='ml-8.5 mt-7.5 text-coal-black text-[20px]'>Editing Nama</p>
-                </div>
-                <div className='grid grid-cols-[0.4fr_0.1fr_2.5fr] gap-y-5 gap-x-5 text-[20px] text-coal-black p-7.5'>
-                    <p>Tugas</p><p>:</p>
-                    <div className='rounded-[15px] border border-pale-blue pl-5 pr-5'>
-                        <input className='h-full w-full focus:outline-none text-[20px] text-coal-black font-normal' />
-                    </div>
-                    <p>UTS</p><p>:</p>
-                    <div className='flex items-start rounded-[15px] border border-pale-blue pl-5 pr-5'>
-                        <input className='h-full w-full focus:outline-none text-[20px] text-coal-black font-normal' />
-                    </div>
-                    <p>UAS</p><p>:</p>
-                    <div className='flex items-start rounded-[15px] border border-pale-blue pl-5 pr-5'>
-                        <input className='h-full w-full focus:outline-none text-[20px] text-coal-black font-normal' />
-                    </div>
-                    <p>Note</p><p>:</p>
-                    <div className='flex items-start rounded-[15px] border border-pale-blue pl-5 pr-5 h-23'>
-                        <textarea
-                            className="h-full w-full resize-none bg-transparent pt-2 focus:outline-none text-[20px] text-coal-black font-normal leading-tight"
-                            rows={1} />
-                    </div>
-                </div>
-                <div className='flex w-full gap-30 justify-center mb-8 mt-auto text-white text-[20px] font-medium'>
-                    <button className='hover:cursor-pointer rounded-[15px] w-45 h-15 bg-no-red'><p>Batal</p></button>
-                    <button className='hover:cursor-pointer rounded-[15px] w-45 h-15 bg-yes-green'><p>Simpan</p></button>
-                </div>
-            </div>
-        </div>
-    );
 
     const ReportMenu = (
         <div className='flex flex-col bg-98-white h-187 w-full rounded-[15px] pl-25 pr-25 pb-25'>
@@ -196,15 +306,12 @@ export default function ReportMenu({ data, loading, error }) {
                         Semester 2
                     </button>
                 </div>
-                <div className='flex gap-2.25 ml-auto mr-0'>
-                  <button
-                    className='mt-9.5 w-26.25 h-9.25 rounded-[15px] border border-deep-purple-blue text-deep-purple-blue font-light'
+                <button
+                    className='mt-9.5 w-26.25 h-9.25 ml-auto mr-0 rounded-[15px] border border-deep-purple-blue text-deep-purple-blue font-light'
                     onClick={() => { setSelectedClass(null); setSelectedSubject(null); }}
                     >
                         <p>Kembali</p>
-                    </button>
-                    <button className='mt-9.5 w-26.25 h-9.25 rounded-[15px] bg-deep-purple-blue text-98-white font-light'><p>Simpan</p></button>  
-                </div>
+                </button>
                 
             </div>
 
@@ -234,10 +341,14 @@ export default function ReportMenu({ data, loading, error }) {
                         <p className='text-center'>{s.UTS ?? '-'}</p>
                         <p className='text-center'>{s.UAS ?? '-'}</p>
                         <p className='text-center'>{s.Tugas ?? '-'}</p>
-                        <button className='rounded-[15px] w-18 h-17 bg-yes-green hover:cursor-pointer'
-                            onClick={() => setEditing(true)}
+                        <button className='rounded-[15px] w-18 h-17 bg-yes-green hover:cursor-pointer justify-center items-center'
+                            onClick={() => {
+                                setEditingId(s.NIS);
+                                setEditing(true);
+                            }
+                                }
                         >
-                            <Icon boxClassName='' iconClassName='' icon={FolderWriteIcon}/>
+                            <Icon boxClassName='size-10' iconClassName='size-6.75' icon={EditIcon}/>
                         </button>
                     </div>
                 ))}
@@ -256,7 +367,16 @@ export default function ReportMenu({ data, loading, error }) {
                 {SelectedSubject && !SelectedClass && ClassList}
                 {SelectedSubject && SelectedClass && ReportMenu}
             </div>
-            <div>{Editing ?? EditMenu}</div>
+            <div>{Editing && EditingId && (<EditMenu onClose={() => {
+                    setEditing(false);
+                    setEditingId(null);
+                }}
+                Student={Students.find(s => s.NIS === EditingId)}
+                Semester={ActiveSemester}
+                Sub_ID={SelectedSubject.subject_id}
+                Kelas={SelectedClass.class_id}
+                />)}
+            </div>
         </div>
     );
 }
