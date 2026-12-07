@@ -14,17 +14,21 @@ import api from '../../api/SchoolApi';
 import LoadingAlert from "../../Components/Loading";
 import placeholderimg from '../../assets/Images/placeholder.png';
 
-
-
 import DashboardMenu from './Dashboard';
 import GuruListMenu from './GuruList';
 import SiswaListMenu from './SiswaList';
 import RuanganListMenu from './RuanganList';
+import PendaftaranMenu from './Pendaftaran';
 
 import { Logout } from '../../utils/UserAccess';
 
 export async function getAdminDashboard() {
     const response = await api.get("/admin/me/dashbord");
+    return response.data;
+}
+
+export async function getStudentNoEnroll() {
+    const response = await api.get("/admin/me/student/no_enroll");
     return response.data;
 }
 
@@ -45,10 +49,10 @@ export async function getAllRuangan() {
 
 const MENUS = [
     { key: "Dashboard", Menu: DashboardMenu},
-    { key: "Pendaftaran", Menu: DashboardMenu},
-    { key: "MappingKelas", Menu: DashboardMenu},
-    { key: "JadwalKelas", Menu: DashboardMenu},
-    { key: "JadwalGuru", Menu: DashboardMenu},
+    { key: "Pendaftaran", Menu: PendaftaranMenu},
+    { key: "Mapping Kelas", Menu: DashboardMenu},
+    { key: "Jadwal Kelas", Menu: DashboardMenu},
+    { key: "Jadwal Guru", Menu: DashboardMenu},
     { key: "Siswa", Menu: SiswaListMenu},
     { key: "Guru", Menu: GuruListMenu},
     { key: "Ruangan", Menu: RuanganListMenu},
@@ -91,7 +95,7 @@ export default function AdminHome() {
                 let data;
 
                 if (CurrentMenu === "Dashboard") data = await getAdminDashboard();
-                else if (CurrentMenu === "Pendaftaran") data = await getAdminDashboard();
+                else if (CurrentMenu === "Pendaftaran") data = await getStudentNoEnroll();
                 else if (CurrentMenu === "MappingKelas") data = await getAdminDashboard();
                 else if (CurrentMenu === "Siswa") data = await getDropDowns();
                 else if (CurrentMenu === "Guru") data = await getAllTeachers();
@@ -144,18 +148,18 @@ export default function AdminHome() {
                     <p className='font-light text-base ml-1.5'>Pendaftaran</p>
                 </button>
 
-                <button data-active={CurrentMenu === "MappingKelas"} onClick={() => selectMenu("MappingKelas")} className='group transition-colors duration-100 hover:cursor-pointer data-[active=true]:cursor-default flex-row flex w-63.75 h-15.25 bg-transparent text-coal-black data-[active=true]:bg-deep-blue data-[active=true]:text-98-white rounded-[15px] items-center'>
+                <button data-active={CurrentMenu === "Mapping Kelas"} onClick={() => selectMenu("Mapping Kelas")} className='group transition-colors duration-100 hover:cursor-pointer data-[active=true]:cursor-default flex-row flex w-63.75 h-15.25 bg-transparent text-coal-black data-[active=true]:bg-deep-blue data-[active=true]:text-98-white rounded-[15px] items-center'>
                     <Icon icon={mapping} boxClassName='ml-10.25 h-7.5 w-7.5 shrink-0' iconClassName='transition-[fill] duration-100 [&_path]:fill-coal-black group-data-[active=true]:[&_path]:fill-98-white h-[22.5] w-[22.5] shrink-0'/>
                     <p className='font-light text-base ml-1.5'>Mapping Kelas</p>
                 </button>
                 
                 {/* here */}
-                <button data-active={CurrentMenu === "JadwalKelas"} onClick={() => selectMenu("JadwalKelas")} className='group transition-colors duration-100 hover:cursor-pointer data-[active=true]:cursor-default flex-row flex w-63.75 h-15.25 bg-transparent text-coal-black data-[active=true]:bg-deep-blue data-[active=true]:text-98-white rounded-[15px] items-center'>
+                <button data-active={CurrentMenu === "Jadwal Kelas"} onClick={() => selectMenu("Jadwal Kelas")} className='group transition-colors duration-100 hover:cursor-pointer data-[active=true]:cursor-default flex-row flex w-63.75 h-15.25 bg-transparent text-coal-black data-[active=true]:bg-deep-blue data-[active=true]:text-98-white rounded-[15px] items-center'>
                     <Icon icon={Calendar} boxClassName='ml-10.25 h-7.5 w-7.5 shrink-0' iconClassName='transition-[fill] duration-100 [&_path]:fill-coal-black group-data-[active=true]:[&_path]:fill-98-white h-[22.5] w-[22.5] shrink-0'/>
                     <p className='font-light text-base ml-1.5'>Jadwal Kelas</p>
                 </button>
 
-                <button data-active={CurrentMenu === "JadwalGuru"} onClick={() => selectMenu("JadwalGuru")} className='group transition-colors duration-100 hover:cursor-pointer data-[active=true]:cursor-default flex-row flex w-63.75 h-15.25 bg-transparent text-coal-black data-[active=true]:bg-deep-blue data-[active=true]:text-98-white rounded-[15px] items-center'>
+                <button data-active={CurrentMenu === "Jadwal Guru"} onClick={() => selectMenu("Jadwal Guru")} className='group transition-colors duration-100 hover:cursor-pointer data-[active=true]:cursor-default flex-row flex w-63.75 h-15.25 bg-transparent text-coal-black data-[active=true]:bg-deep-blue data-[active=true]:text-98-white rounded-[15px] items-center'>
                     <Icon icon={TeachingSimple} boxClassName='ml-10.25 h-7.5 w-7.5 shrink-0' iconClassName='transition-[fill] duration-100 [&_path]:fill-coal-black group-data-[active=true]:[&_path]:fill-98-white h-[22.5] w-[22.5] shrink-0'/>
                     <p className='font-light text-base ml-1.5'>Jadwal Guru</p>
                 </button>

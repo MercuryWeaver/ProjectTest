@@ -262,8 +262,8 @@ function EditMenu({ Student, onClose, onSaved }) {
             <button
                 type="button"
                 onClick={() => setOpen(v => !v)}
-                className={`relative z-50 flex h-15 w-full min-w-0 overflow-hidden bg-98-white hover:cursor-pointer items-center transition-[border-radius] duration-300 ${
-                    open ? 'rounded-t-[15px] rounded-b-none' : 'rounded-[15px]'
+                className={`relative z-50 flex h-15 w-full min-w-0 overflow-hidden bg-98-white hover:cursor-pointer items-center border-2 box-border border-ash-grey/25 transition-[border-radius] duration-300 ${
+                    open ? 'rounded-t-[15px] rounded-b-none border-b-0' : 'rounded-[15px]'
                 }`}
             >
                 <p className={`ml-4 mr-2 text-[18px] truncate min-w-0 flex-1 text-left ${value ? '' : 'text-ash-grey font-light'}`}>
@@ -275,7 +275,7 @@ function EditMenu({ Student, onClose, onSaved }) {
                     iconClassName={`transition-transform duration-100 ${open ? '-rotate-90' : 'rotate-90'}`}
                 />
             </button>
-            <div className={`absolute inset-x-0 top-full z-40 overflow-hidden rounded-b-[15px] shadow-lg bg-98-white transition-all duration-300 ${open ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}>
+            <div className={`absolute inset-x-0 top-full z-40 overflow-hidden rounded-b-[15px] shadow-lg bg-98-white border-2 border-t-0 border-ash-grey/25 box-border transition-all duration-300 ${open ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}>
                 {panel}
             </div>
         </div>
@@ -297,27 +297,27 @@ function EditMenu({ Student, onClose, onSaved }) {
                     />
 
                     <div className='mt-7.5 ml-15.25 flex flex-col w-192.5 h-175 gap-2.5 text-[20px]'>
-                        <div className='h-15.25 grid grid-cols-[0.75fr_0.25fr_2fr]'>
-                            <p>NIS</p><p>:</p><p>{Student?.NIS}</p>
+                        <div className='h-15.25 grid grid-cols-[0.75fr_0.1fr_2.15fr]'>
+                            <p className='flex h-full items-center'>NIS</p><p className='flex h-full items-center'>:</p><p className='flex h-full items-center pl-3'>{Student?.NIS}</p>
                         </div>
 
-                        <div className='h-15.25 grid grid-cols-[0.75fr_0.25fr_2fr]'>
-                            <p className='mt-auto mb-auto'>Nama</p><p>:</p>
+                        <div className='h-15.25 grid grid-cols-[0.75fr_0.1fr_2.15fr]'>
+                            <p className='flex h-full items-center'>Nama</p><p className='flex h-full items-center'>:</p>
                             <input
                                 value={Nama}
                                 onChange={(e) => setNama(e.target.value)}
-                                className={`h-full w-full focus:outline-none text-[20px] font-normal ${dirtyClass(Nama, initial.Nama)}`}
+                                className={`pl-5 h-full w-full focus:outline-none text-[20px] font-norma border-2 rounded-[15px] box-border border-ash-grey/25 ${dirtyClass(Nama, initial.Nama)}`}
                             />
                         </div>
 
-                        <div className='h-15.25 grid grid-cols-[0.75fr_0.25fr_2fr]'>
-                            <p>Kelamin</p><p>:</p>
+                        <div className='h-15.25 grid grid-cols-[0.75fr_0.1fr_2.15fr]'>
+                            <p className='flex h-full items-center'>Kelamin</p><p className='flex h-full items-center'>:</p>
                             <div className={`relative ${XpanSex ? 'z-30' : 'z-10'}`}>
                                 <button
                                     type="button"
                                     onClick={() => setXpanSex(v => !v)}
-                                    className={`relative z-50 flex h-15 w-full bg-98-white hover:cursor-pointer items-center transition-[border-radius] duration-300 ${
-                                        XpanSex ? 'rounded-t-[15px] rounded-b-none' : 'rounded-[15px]'
+                                    className={`relative z-50 flex h-15 w-full min-w-0 overflow-hidden bg-98-white hover:cursor-pointer items-center border-2 box-border border-ash-grey/25 transition-[border-radius] duration-300 ${
+                                        XpanSex ? 'rounded-t-[15px] rounded-b-none border-b-0' : 'rounded-[15px]'
                                     }`}
                                 >
                                     <p className='ml-8 text-[20px]'>{Sex}</p>
@@ -333,23 +333,23 @@ function EditMenu({ Student, onClose, onSaved }) {
                             </div>
                         </div>
 
-                        <div className='h-15.25 grid grid-cols-[0.75fr_0.25fr_2fr]'>
-                            <p>Nomor Telepon</p><p>:</p>
+                        <div className='h-15.25 grid grid-cols-[0.75fr_0.1fr_2.15fr]'>
+                            <p className='flex h-full items-center'>Nomor Telepon</p><p className='flex h-full items-center'>:</p>
                             <input
                                 value={PhoneNumber}
                                 onChange={(e) => setPhoneNumber(e.target.value)}
-                                className={`h-full w-full focus:outline-none text-[20px] font-normal ${dirtyClass(PhoneNumber, initial.PhoneNumber)}`}
+                                className={`pl-5 h-full w-full focus:outline-none text-[20px] font-norma border-2 rounded-[15px] box-border border-ash-grey/25 ${dirtyClass(PhoneNumber, initial.PhoneNumber)}`}
                             />
                         </div>
 
-                        <div className='h-15.25 grid grid-cols-[0.75fr_0.25fr_2fr]'>
-                            <p>Agama</p><p>:</p>
+                        <div className='h-15.25 grid grid-cols-[0.75fr_0.1fr_2.15fr]'>
+                            <p className='flex h-full items-center'>Agama</p><p className='flex h-full items-center'>:</p>
                             <div className={`relative ${XpanFaith ? 'z-30' : 'z-10'}`}>
                                 <button
                                     type="button"
                                     onClick={() => setXpanFaith(v => !v)}
-                                    className={`relative z-50 flex h-15 w-full bg-98-white hover:cursor-pointer items-center transition-[border-radius] duration-300 ${
-                                        XpanFaith ? 'rounded-t-[15px] rounded-b-none' : 'rounded-[15px]'
+                                    className={`relative z-50 flex h-15 w-full min-w-0 overflow-hidden bg-98-white hover:cursor-pointer items-center border-2 box-border border-ash-grey/25 transition-[border-radius] duration-300 ${
+                                        XpanFaith ? 'rounded-t-[15px] rounded-b-none border-b-0' : 'rounded-[15px]'
                                     }`}
                                 >
                                     <p className='ml-8 text-[20px]'>{Faith}</p>
@@ -365,16 +365,16 @@ function EditMenu({ Student, onClose, onSaved }) {
                             </div>
                         </div>
 
-                        <div className='h-15.25 grid grid-cols-[0.75fr_0.25fr_2fr]'>
-                            <p>Alamat</p><p>:</p>
+                        <div className='h-15.25 grid grid-cols-[0.75fr_0.1fr_2.15fr]'>
+                            <p className='flex h-full items-center'>Alamat</p><p className='flex h-full items-center'>:</p>
                             <input
                                 value={Alamat}
                                 onChange={(e) => setAlamat(e.target.value)}
-                                className={`h-full w-full focus:outline-none text-[20px] font-normal ${dirtyClass(Alamat, initial.Alamat)}`}
+                                className={`pl-5 h-full w-full focus:outline-none text-[20px] font-norma border-2 rounded-[15px] box-border border-ash-grey/25 ${dirtyClass(Alamat, initial.Alamat)}`}
                             />
                         </div>
 
-                        <div className='h-15.25 grid grid-cols-[0.75fr_0.25fr_2fr]'>
+                        <div className='h-15.25 grid grid-cols-[0.75fr_0.1fr_2.15fr]'>
                             <p>Tanggal Lahir</p><p>:</p>
                             <div className='grid grid-cols-3 gap-2 min-w-0'>
                                 {dobField({
@@ -401,12 +401,12 @@ function EditMenu({ Student, onClose, onSaved }) {
                             </div>
                         </div>
 
-                        <div className='h-15.25 grid grid-cols-[0.75fr_0.25fr_2fr]'>
+                        <div className='h-15.25 grid grid-cols-[0.75fr_0.1fr_2.15fr]'>
                             <p>Tempat Lahir</p><p>:</p>
                             <input
                                 value={POB}
                                 onChange={(e) => setPOB(e.target.value)}
-                                className={`h-full w-full focus:outline-none text-[20px] font-normal ${dirtyClass(POB, initial.POB)}`}
+                                className={`pl-5 h-full w-full focus:outline-none text-[20px] font-norma border-2 rounded-[15px] box-border border-ash-grey/25 ${dirtyClass(POB, initial.POB)}`}
                             />
                         </div>
                     </div>
@@ -551,7 +551,7 @@ function SiswaList({ data, onClose }) {
                                 setQuery(e.target.value);
                                 if (e.target.value === '') setSearch('');
                             }}
-                            placeholder="Masukan Nama Guru"
+                            placeholder="Masukan Nama Siswa"
                             type="text"
                             className='focus:outline-none ml-2 w-full h-full text-[20px] [&_placeholder]:font-light [&_placeholder]:text-ash-grey text-coal-black font-normal'
                         />

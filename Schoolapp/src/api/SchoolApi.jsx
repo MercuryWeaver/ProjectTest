@@ -36,6 +36,12 @@ export async function updateReportData(FormObject) {
   return response.data;
 }
 
+export async function addRoom(formdata) {
+  console.log(formdata)
+  const response = await api.post(`/admin/me/add/rooms`, formdata);
+  return response.data;
+}
+
 export async function addStudent(formdata) {
   console.log(formdata)
   const response = await api.post(`/admin/me/students/register`, formdata);
@@ -45,6 +51,12 @@ export async function addStudent(formdata) {
 export async function addTeacher(formdata) {
   console.log(formdata)
   const response = await api.post(`/admin/me/teacher/register`, formdata);
+  return response.data;
+}
+
+export async function updateRoom(Room_ID, formdata) {
+  console.log(formdata)
+  const response = await api.post(`/admin/me/rooms/${Room_ID}/update`, formdata);
   return response.data;
 }
 
@@ -63,6 +75,11 @@ export async function updateStudent(NIS, formdata) {
 export async function deleteTeacher(nip) {
   const response = await api.delete(`/admin/me/teacher/${nip}/delete`);
   return response.data;
+}
+
+export async function deleteRoom(nip) {
+  // const response = await api.delete(`/admin/me/teacher/${nip}/delete`);
+  // return response.data;
 }
 
 export async function deleteStudent(nis) {

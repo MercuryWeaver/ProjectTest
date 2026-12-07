@@ -114,7 +114,7 @@ function AddMenu({ onClose, onSaved }) {
     }, [DOBDAY, DOBMONTH, DOBYEAR]);
 
     const specLabel = useMemo(() => {
-        if (Spec.length === 0) return 'Keahlian';
+        if (Spec.length === 0) return '';
         return Spec
             .map(id => dropdown?.subject?.find(s => s.id === id)?.name ?? id)
             .join(', ');
@@ -266,8 +266,8 @@ function AddMenu({ onClose, onSaved }) {
             <button
                 type="button"
                 onClick={() => setOpen(v => !v)}
-                className={`relative z-50 flex h-15 w-full min-w-0 overflow-hidden bg-98-white hover:cursor-pointer items-center transition-[border-radius] duration-300 ${
-                    open ? 'rounded-t-[15px] rounded-b-none' : 'rounded-[15px]'
+                className={`relative z-50 flex h-15 w-full min-w-0 overflow-hidden bg-98-white hover:cursor-pointer items-center border-2 box-border border-ash-grey/25 transition-[border-radius] duration-300 ${
+                    open ? 'rounded-t-[15px] rounded-b-none border-b-0' : 'rounded-[15px]'
                 }`}
             >
                 <p className={`ml-4 mr-2 text-[18px] truncate min-w-0 flex-1 text-left ${value ? '' : 'text-ash-grey font-light'}`}>
@@ -279,7 +279,7 @@ function AddMenu({ onClose, onSaved }) {
                     iconClassName={`transition-transform duration-100 ${open ? '-rotate-90' : 'rotate-90'}`}
                 />
             </button>
-            <div className={`absolute inset-x-0 top-full z-40 overflow-hidden rounded-b-[15px] shadow-lg bg-98-white transition-all duration-300 ${open ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}>
+            <div className={`absolute inset-x-0 top-full z-40 overflow-hidden rounded-b-[15px] shadow-lg bg-98-white border-2 border-t-0 border-ash-grey/25 box-border transition-all duration-300 ${open ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}>
                 {panel}
             </div>
         </div>
@@ -301,23 +301,23 @@ function AddMenu({ onClose, onSaved }) {
                     />
 
                     <div className='mt-7.5 ml-15.25 flex flex-col w-192.5 h-175 gap-2.5 text-[20px]'>
-                        <div className='h-15.25 grid grid-cols-[0.75fr_0.25fr_2fr]'>
-                            <p>Nama</p><p>:</p>
+                        <div className='h-15.25 grid grid-cols-[0.75fr_0.1fr_2.15fr]'>
+                            <p className='flex h-full items-center'>Nama</p><p className='flex h-full items-center'>:</p>
                             <input
                                 value={Nama}
                                 onChange={(e) => setNama(e.target.value)}
-                                className='h-full w-full focus:outline-none text-[20px] font-normal'
+                                className='pl-5 h-full w-full focus:outline-none text-[20px] font-norma border-2 rounded-[15px] box-border border-ash-grey/25'
                             />
                         </div>
 
-                        <div className='h-15.25 grid grid-cols-[0.75fr_0.25fr_2fr]'>
-                            <p>Kelamin</p><p>:</p>
+                        <div className='h-15.25 grid grid-cols-[0.75fr_0.1fr_2.15fr]'>
+                            <p className='flex h-full items-center'>Kelamin</p><p className='flex h-full items-center'>:</p>
                             <div className={`relative min-w-0 ${XpanSex ? 'z-30' : 'z-10'}`}>
                                 <button
                                     type="button"
                                     onClick={() => setXpanSex(v => !v)}
-                                    className={`relative z-50 flex h-15 w-full min-w-0 overflow-hidden bg-98-white hover:cursor-pointer items-center transition-[border-radius] duration-300 ${
-                                        XpanSex ? 'rounded-t-[15px] rounded-b-none' : 'rounded-[15px]'
+                                    className={`relative z-50 flex h-15 w-full min-w-0 overflow-hidden bg-98-white hover:cursor-pointer items-center border-2 box-border border-ash-grey/25 transition-[border-radius] duration-300 ${
+                                        XpanSex ? 'rounded-t-[15px] rounded-b-none border-b-0' : 'rounded-[15px]'
                                     }`}
                                 >
                                     <p className='ml-8 mr-2 text-[20px] truncate min-w-0 flex-1 text-left'>{Sex}</p>
@@ -333,14 +333,14 @@ function AddMenu({ onClose, onSaved }) {
                             </div>
                         </div>
 
-                        <div className='h-15.25 grid grid-cols-[0.75fr_0.25fr_2fr]'>
-                            <p>Keahlian</p><p>:</p>
+                        <div className='h-15.25 grid grid-cols-[0.75fr_0.1fr_2.15fr]'>
+                            <p className='flex h-full items-center'>Keahlian</p><p className='flex h-full items-center'>:</p>
                             <div className={`relative min-w-0 ${XpanSpec ? 'z-30' : 'z-10'}`}>
                                 <button
                                     type="button"
                                     onClick={() => setXpanSpec(v => !v)}
-                                    className={`relative z-50 flex h-15 w-full min-w-0 overflow-hidden bg-98-white hover:cursor-pointer items-center transition-[border-radius] duration-300 ${
-                                        XpanSpec ? 'rounded-t-[15px] rounded-b-none' : 'rounded-[15px]'
+                                    className={`relative z-50 flex h-15 w-full min-w-0 overflow-hidden bg-98-white hover:cursor-pointer items-center border-2 box-border border-ash-grey/25 transition-[border-radius] duration-300 ${
+                                        XpanSpec ? 'rounded-t-[15px] rounded-b-none border-b-0' : 'rounded-[15px]'
                                     }`}
                                 >
                                     <p className='ml-8 mr-2 text-[20px] truncate min-w-0 flex-1 text-left'>
@@ -358,32 +358,32 @@ function AddMenu({ onClose, onSaved }) {
                             </div>
                         </div>
 
-                        <div className='h-15.25 grid grid-cols-[0.75fr_0.25fr_2fr]'>
-                            <p>Email</p><p>:</p>
+                        <div className='h-15.25 grid grid-cols-[0.75fr_0.1fr_2.15fr]'>
+                            <p className='flex h-full items-center'>Email</p><p className='flex h-full items-center'>:</p>
                             <input
                                 value={Email}
                                 onChange={(e) => setEmail(e.target.value)}
-                                className='h-full w-full focus:outline-none text-[20px] font-normal'
+                                className='pl-5 h-full w-full focus:outline-none text-[20px] font-norma border-2 rounded-[15px] box-border border-ash-grey/25'
                             />
                         </div>
 
-                        <div className='h-15.25 grid grid-cols-[0.75fr_0.25fr_2fr]'>
-                            <p>Nomor Telepon</p><p>:</p>
+                        <div className='h-15.25 grid grid-cols-[0.75fr_0.1fr_2.15fr]'>
+                            <p className='flex h-full items-center'>Nomor Telepon</p><p className='flex h-full items-center'>:</p>
                             <input
                                 value={PhoneNumber}
                                 onChange={(e) => setPhoneNumber(e.target.value)}
-                                className='h-full w-full focus:outline-none text-[20px] font-normal'
+                                className='pl-5 h-full w-full focus:outline-none text-[20px] font-norma border-2 rounded-[15px] box-border border-ash-grey/25'
                             />
                         </div>
 
-                        <div className='h-15.25 grid grid-cols-[0.75fr_0.25fr_2fr]'>
-                            <p>Agama</p><p>:</p>
+                        <div className='h-15.25 grid grid-cols-[0.75fr_0.1fr_2.15fr]'>
+                            <p className='flex h-full items-center'>Agama</p><p className='flex h-full items-center'>:</p>
                             <div className={`relative min-w-0 ${XpanFaith ? 'z-30' : 'z-10'}`}>
                                 <button
                                     type="button"
                                     onClick={() => setXpanFaith(v => !v)}
-                                    className={`relative z-50 flex h-15 w-full min-w-0 overflow-hidden bg-98-white hover:cursor-pointer items-center transition-[border-radius] duration-300 ${
-                                        XpanFaith ? 'rounded-t-[15px] rounded-b-none' : 'rounded-[15px]'
+                                    className={`relative z-50 flex h-15 w-full min-w-0 overflow-hidden bg-98-white hover:cursor-pointer items-center border-2 box-border border-ash-grey/25 transition-[border-radius] duration-300 ${
+                                        XpanFaith ? 'rounded-t-[15px] rounded-b-none border-b-0' : 'rounded-[15px]'
                                     }`}
                                 >
                                     <p className='ml-8 mr-2 text-[20px] truncate min-w-0 flex-1 text-left'>{Faith}</p>
@@ -399,17 +399,17 @@ function AddMenu({ onClose, onSaved }) {
                             </div>
                         </div>
 
-                        <div className='h-15.25 grid grid-cols-[0.75fr_0.25fr_2fr]'>
-                            <p>Alamat</p><p>:</p>
+                        <div className='h-15.25 grid grid-cols-[0.75fr_0.1fr_2.15fr]'>
+                            <p className='flex h-full items-center'>Alamat</p><p className='flex h-full items-center'>:</p>
                             <input
                                 value={Alamat}
                                 onChange={(e) => setAlamat(e.target.value)}
-                                className='h-full w-full focus:outline-none text-[20px] font-normal'
+                                className='pl-5 h-full w-full focus:outline-none text-[20px] font-norma border-2 rounded-[15px] box-border border-ash-grey/25'
                             />
                         </div>
 
-                        <div className='h-15.25 grid grid-cols-[0.75fr_0.25fr_2fr]'>
-                            <p>Tanggal Lahir</p><p>:</p>
+                        <div className='h-15.25 grid grid-cols-[0.75fr_0.1fr_2.15fr]'>
+                            <p className='flex h-full items-center'>Tanggal Lahir</p><p className='flex h-full items-center'>:</p>
                             <div className='grid grid-cols-3 gap-2 min-w-0'>
                                 {dobField({
                                     label: 'Hari',
@@ -435,12 +435,12 @@ function AddMenu({ onClose, onSaved }) {
                             </div>
                         </div>
 
-                        <div className='h-15.25 grid grid-cols-[0.75fr_0.25fr_2fr]'>
-                            <p>Tempat Lahir</p><p>:</p>
+                        <div className='h-15.25 grid grid-cols-[0.75fr_0.1fr_2.15fr]'>
+                            <p className='flex h-full items-center'>Tempat Lahir</p><p className='flex h-full items-center'>:</p>
                             <input
                                 value={POB}
                                 onChange={(e) => setPOB(e.target.value)}
-                                className='h-full w-full focus:outline-none text-[20px] font-normal'
+                                className='pl-5 h-full w-full focus:outline-none text-[20px] font-norma border-2 rounded-[15px] box-border border-ash-grey/25'
                             />
                         </div>
                     </div>
@@ -566,8 +566,7 @@ function EditMenu({ Teacher, onClose, onSaved }) {
         setDOBYEAR(String(d.getFullYear()));
     }, [Teacher?.DOB]);
 
-    const dirtyClass = (value, original) =>
-        value === original ? 'text-coal-black' : 'text-ash-grey';
+    const dirtyClass = (value, original) => value === original ? 'text-coal-black' : 'text-ash-grey';
 
     const SaveTeacher = async () => {
         const UpdateData = {
@@ -688,8 +687,8 @@ function EditMenu({ Teacher, onClose, onSaved }) {
             <button
                 type="button"
                 onClick={() => setOpen(v => !v)}
-                className={`relative z-50 flex h-15 w-full min-w-0 overflow-hidden bg-98-white hover:cursor-pointer items-center transition-[border-radius] duration-300 ${
-                    open ? 'rounded-t-[15px] rounded-b-none' : 'rounded-[15px]'
+                className={`relative z-50 flex h-15 w-full min-w-0 overflow-hidden bg-98-white hover:cursor-pointer items-center border-2 box-border border-ash-grey/25 transition-[border-radius] duration-300 ${
+                    open ? 'rounded-t-[15px] rounded-b-none border-b-0' : 'rounded-[15px]'
                 }`}
             >
                 <p className={`ml-4 mr-2 text-[18px] truncate min-w-0 flex-1 text-left ${value ? '' : 'text-ash-grey font-light'}`}>
@@ -701,11 +700,11 @@ function EditMenu({ Teacher, onClose, onSaved }) {
                     iconClassName={`transition-transform duration-100 ${open ? '-rotate-90' : 'rotate-90'}`}
                 />
             </button>
-            <div className={`absolute inset-x-0 top-full z-40 overflow-hidden rounded-b-[15px] shadow-lg bg-98-white transition-all duration-300 ${open ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}>
+            <div className={`absolute inset-x-0 top-full z-40 overflow-hidden rounded-b-[15px] shadow-lg bg-98-white border-2 border-t-0 border-ash-grey/25 box-border transition-all duration-300 ${open ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'}`}>
                 {panel}
             </div>
         </div>
-    );
+    );  
 
     return (
         <div className="flex fixed inset-0 z-50 bg-ash-grey/30">
@@ -723,27 +722,27 @@ function EditMenu({ Teacher, onClose, onSaved }) {
                     />
 
                     <div className='mt-7.5 ml-15.25 flex flex-col w-192.5 h-175 gap-2.5 text-[20px]'>
-                        <div className='h-15.25 grid grid-cols-[0.75fr_0.25fr_2fr]'>
-                            <p>NIP</p><p>:</p><p>{Teacher?.NIP}</p>
+                        <div className='h-15.25 grid grid-cols-[0.75fr_0.1fr_2.15fr]'>
+                            <p className='flex h-full items-center'>NIP</p><p className='flex h-full items-center'>:</p><p className='flex h-full items-center pl-3'>{Teacher?.NIP}</p>
                         </div>
 
-                        <div className='h-15.25 grid grid-cols-[0.75fr_0.25fr_2fr]'>
-                            <p className='mt-auto mb-auto'>Nama</p><p>:</p>
+                        <div className='h-15.25 grid grid-cols-[0.75fr_0.1fr_2.15fr]'>
+                            <p className='flex h-full items-center'>Nama</p><p className='flex h-full items-center'>:</p>
                             <input
                                 value={Nama}
                                 onChange={(e) => setNama(e.target.value)}
-                                className={`h-full w-full focus:outline-none text-[20px] font-normal ${dirtyClass(Nama, initial.Nama)}`}
+                                className={`pl-5 h-full w-full focus:outline-none text-[20px] font-norma border-2 rounded-[15px] box-border border-ash-grey/25 ${dirtyClass(Nama, initial.Nama)}`}
                             />
                         </div>
 
-                        <div className='h-15.25 grid grid-cols-[0.75fr_0.25fr_2fr]'>
-                            <p>Kelamin</p><p>:</p>
+                        <div className='h-15.25 grid grid-cols-[0.75fr_0.1fr_2.15fr]'>
+                            <p className='flex h-full items-center'>Kelamin</p><p className='flex h-full items-center'>:</p>
                             <div className={`relative ${XpanSex ? 'z-30' : 'z-10'}`}>
                                 <button
                                     type="button"
                                     onClick={() => setXpanSex(v => !v)}
-                                    className={`relative z-50 flex h-15 w-full bg-98-white hover:cursor-pointer items-center transition-[border-radius] duration-300 ${
-                                        XpanSex ? 'rounded-t-[15px] rounded-b-none' : 'rounded-[15px]'
+                                    className={`relative z-50 flex h-15 w-full min-w-0 overflow-hidden bg-98-white hover:cursor-pointer items-center border-2 box-border border-ash-grey/25 transition-[border-radius] duration-300 ${
+                                        XpanSex ? 'rounded-t-[15px] rounded-b-none border-b-0' : 'rounded-[15px]'
                                     }`}
                                 >
                                     <p className='ml-8 text-[20px]'>{Sex}</p>
@@ -759,32 +758,32 @@ function EditMenu({ Teacher, onClose, onSaved }) {
                             </div>
                         </div>
 
-                        <div className='h-15.25 grid grid-cols-[0.75fr_0.25fr_2fr]'>
-                            <p>Email</p><p>:</p>
+                        <div className='h-15.25 grid grid-cols-[0.75fr_0.1fr_2.15fr]'>
+                            <p className='flex h-full items-center'>Email</p><p className='flex h-full items-center'>:</p>
                             <input
                                 value={Email}
                                 onChange={(e) => setEmail(e.target.value)}
-                                className={`h-full w-full focus:outline-none text-[20px] font-normal ${dirtyClass(Email, initial.Email)}`}
+                                className={`pl-5 h-full w-full focus:outline-none text-[20px] font-norma border-2 rounded-[15px] box-border border-ash-grey/25 ${dirtyClass(Email, initial.Email)}`}
                             />
                         </div>
 
-                        <div className='h-15.25 grid grid-cols-[0.75fr_0.25fr_2fr]'>
-                            <p>Nomor Telepon</p><p>:</p>
+                        <div className='h-15.25 grid grid-cols-[0.75fr_0.1fr_2.15fr]'>
+                            <p className='flex h-full items-center'>Nomor Telepon</p><p className='flex h-full items-center'>:</p>
                             <input
                                 value={PhoneNumber}
                                 onChange={(e) => setPhoneNumber(e.target.value)}
-                                className={`h-full w-full focus:outline-none text-[20px] font-normal ${dirtyClass(PhoneNumber, initial.PhoneNumber)}`}
+                                className={`pl-5 h-full w-full focus:outline-none text-[20px] font-norma border-2 rounded-[15px] box-border border-ash-grey/25 ${dirtyClass(PhoneNumber, initial.PhoneNumber)}`}
                             />
                         </div>
 
-                        <div className='h-15.25 grid grid-cols-[0.75fr_0.25fr_2fr]'>
-                            <p>Agama</p><p>:</p>
+                        <div className='h-15.25 grid grid-cols-[0.75fr_0.1fr_2.15fr]'>
+                            <p className='flex h-full items-center'>Agama</p><p className='flex h-full items-center'>:</p>
                             <div className={`relative ${XpanFaith ? 'z-30' : 'z-10'}`}>
                                 <button
                                     type="button"
                                     onClick={() => setXpanFaith(v => !v)}
-                                    className={`relative z-50 flex h-15 w-full bg-98-white hover:cursor-pointer items-center transition-[border-radius] duration-300 ${
-                                        XpanFaith ? 'rounded-t-[15px] rounded-b-none' : 'rounded-[15px]'
+                                    className={`relative z-50 flex h-15 w-full min-w-0 overflow-hidden bg-98-white hover:cursor-pointer items-center border-2 box-border border-ash-grey/25 transition-[border-radius] duration-300 ${
+                                        XpanFaith ? 'rounded-t-[15px] rounded-b-none border-b-0' : 'rounded-[15px]'
                                     }`}
                                 >
                                     <p className='ml-8 text-[20px]'>{Faith}</p>
@@ -800,16 +799,16 @@ function EditMenu({ Teacher, onClose, onSaved }) {
                             </div>
                         </div>
 
-                        <div className='h-15.25 grid grid-cols-[0.75fr_0.25fr_2fr]'>
-                            <p>Alamat</p><p>:</p>
+                        <div className='h-15.25 grid grid-cols-[0.75fr_0.1fr_2.15fr]'>
+                            <p className='flex h-full items-center'>Alamat</p><p className='flex h-full items-center'>:</p>
                             <input
                                 value={Alamat}
                                 onChange={(e) => setAlamat(e.target.value)}
-                                className={`h-full w-full focus:outline-none text-[20px] font-normal ${dirtyClass(Alamat, initial.Alamat)}`}
+                                className={`pl-5 h-full w-full focus:outline-none text-[20px] font-norma border-2 rounded-[15px] box-border border-ash-grey/25 ${dirtyClass(Alamat, initial.Alamat)}`}
                             />
                         </div>
 
-                        <div className='h-15.25 grid grid-cols-[0.75fr_0.25fr_2fr]'>
+                        <div className='h-15.25 grid grid-cols-[0.75fr_0.1fr_2.15fr]'>
                             <p>Tanggal Lahir</p><p>:</p>
                             <div className='grid grid-cols-3 gap-2 min-w-0'>
                                 {dobField({
@@ -836,12 +835,12 @@ function EditMenu({ Teacher, onClose, onSaved }) {
                             </div>
                         </div>
 
-                        <div className='h-15.25 grid grid-cols-[0.75fr_0.25fr_2fr]'>
-                            <p>Tempat Lahir</p><p>:</p>
+                        <div className='h-15.25 grid grid-cols-[0.75fr_0.1fr_2.15fr]'>
+                            <p className='flex h-full items-center'>Tempat Lahir</p><p className='flex h-full items-center'>:</p>
                             <input
                                 value={POB}
                                 onChange={(e) => setPOB(e.target.value)}
-                                className={`h-full w-full focus:outline-none text-[20px] font-normal ${dirtyClass(POB, initial.POB)}`}
+                                className={`pl-5 h-full w-full focus:outline-none text-[20px] font-norma border-2 rounded-[15px] box-border border-ash-grey/25 ${dirtyClass(POB, initial.POB)}`}
                             />
                         </div>
                     </div>
