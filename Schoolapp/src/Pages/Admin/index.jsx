@@ -131,8 +131,8 @@ export default function AdminHome() {
     );
 
     return (
-        <div className="h-full w-full flex-row flex">
-            <div className="h-full bg-98-white w-80.5 flex-auto flex-col items-center flex gap-7.75 rounded-[15px]">
+        <div className="min-h-screen w-full flex-row flex">
+            <div className="min-h-screen bg-98-white w-80.5 flex-auto flex-col items-center flex gap-7.75 rounded-[15px]">
                 <div className='flex-row flex w-58.25 h-21.75 mt-10.25 gap-4 items-end mb-20.75'>
                     <Icon icon={HatIcon} boxClassName='h-16 w-18 shrink-0' iconClassName='h-16 w-18 shrink-0'/>
                     <p className='font-bold text-[32px] bg-linear-to-b from-light-blue to-deep-blue bg-clip-text text-transparent'>SMA 1 Konoha</p>

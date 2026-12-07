@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import api, { uploadProfilePhoto } from "../../../api/SchoolApi";
+import api, { uploadProfilePhoto, Hadir } from "../../../api/SchoolApi";
 import { getCachedPfp, readCachedPfp } from "../../../utils/pfpCache";
 import ReportIcon from '../../../assets/icons/report.svg?react';
 import ClassIcon from '../../../assets/icons/community.svg?react';
@@ -101,10 +101,7 @@ export default function SdHome() {
     );
 
     const { Menu } = MENUS.find(m => m.key === CurrentMenu) ?? MENUS[0];
-    const headerPfp =
-        (pfpUrl && readCachedPfp(PFP_CACHE_KEY)) ||
-        pfpUrl ||
-        placeholderimg;
+    const headerPfp = (pfpUrl && readCachedPfp(PFP_CACHE_KEY)) || pfpUrl || placeholderimg;
     const dataReady = !loading && !error && loadedFor === CurrentMenu && MenuData != null;
 
     const handleSave = async () => {
@@ -115,7 +112,7 @@ export default function SdHome() {
         try {
             setSaving(true);
             const result = await uploadProfilePhoto(PendingPfp);
-            console.log("upload response:", result);
+            // console.log("upload response:", result);
 
             let rawUrl =
                 result?.profile_pic_url ??

@@ -36,38 +36,41 @@ export async function updateReportData(FormObject) {
   return response.data;
 }
 
+export async function Hadir(Status){
+    const formdata = {
+    status: Status
+  }
+  
+  const response = await api.post(`/student/check-in`, formdata);
+  return response.data;
+}
+
 export async function addRoom(formdata) {
-  console.log(formdata)
   const response = await api.post(`/admin/me/add/rooms`, formdata);
   return response.data;
 }
 
 export async function addStudent(formdata) {
-  console.log(formdata)
   const response = await api.post(`/admin/me/students/register`, formdata);
   return response.data;
 }
 
 export async function addTeacher(formdata) {
-  console.log(formdata)
   const response = await api.post(`/admin/me/teacher/register`, formdata);
   return response.data;
 }
 
 export async function updateRoom(Room_ID, formdata) {
-  console.log(formdata)
   const response = await api.post(`/admin/me/rooms/${Room_ID}/update`, formdata);
   return response.data;
 }
 
 export async function updateTeacher(NIP, formdata) {
-  console.log(formdata)
   const response = await api.post(`/admin/me/teacher/${NIP}/update`, formdata);
   return response.data;
 }
 
 export async function updateStudent(NIS, formdata) {
-  console.log(formdata)
   const response = await api.post(`/admin/me/student/${NIS}/update`, formdata);
   return response.data;
 }

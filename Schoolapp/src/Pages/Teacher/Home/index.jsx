@@ -37,7 +37,7 @@ function toAbsoluteUrl(url) {
 
 export async function getTeacherDashboard() {
     const response = await api.get("/teacher/me/dashboard");
-    const pfpUrl = response.data.photo_profile;
+    const pfpUrl = response.data.teacher.profile_picture;
     getCachedPfp(PFP_CACHE_KEY, toAbsoluteUrl(pfpUrl)).catch((e) =>
         console.warn("pfp cache failed", e)
     );
@@ -197,8 +197,8 @@ export default function SdHome() {
                     setMenuData(data);
                     setLoadedFor(CurrentMenu);
 
-                    if (data?.photo_profile) {
-                        const abs = toAbsoluteUrl(data.photo_profile);
+                    if (data.teacher.profile_picture) {
+                        const abs = toAbsoluteUrl(data.teacher.profile_picture);
                         setPfpUrl(abs);
                         localStorage.setItem(PFP_STORAGE_KEY, abs);
                         getCachedPfp(PFP_CACHE_KEY, abs).catch(() => {});

@@ -531,7 +531,7 @@ function SiswaList({ data, onClose }) {
     const showToast = (msg) => setToast(msg);
 
     return (
-        <div className="w-383.5 h-full flex flex-col gap-8 grow">
+        <div className="w-383.5 min-h-screen flex flex-col gap-8 grow">
             <div className='flex flex-col bg-98-white h-187 w-full rounded-[15px] pl-25 pr-25 pb-25'>
                 <div className='flex items-center gap-4'>
                     <div className='flex bg-98-white rounded-[15px] w-127.5 h-9.25 box-border p-1 border-2 border-pale-blue mt-9.5'>

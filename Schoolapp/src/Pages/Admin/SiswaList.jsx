@@ -716,7 +716,7 @@ function Content({ data }){
     ))
 
     return (
-        <div className="w-383.5 h-full flex flex-col gap-8">
+        <div className="w-383.5 min-h-screen flex flex-col gap-8">
             {!CurClassID && (
                 <div>
                     <div className='h-188.5 flex flex-col gap-5 overflow-y-scroll'>
