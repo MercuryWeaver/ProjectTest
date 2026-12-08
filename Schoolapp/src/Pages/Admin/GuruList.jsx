@@ -24,7 +24,6 @@ export default function GuruListMenu({ data, loading, error }) {
     return <Content data={data} />;
 }
 
-// ---- Toast ----
 function SuccessToast({ msg, onDone }) {
     useEffect(() => {
         const t = setTimeout(onDone, 2000);

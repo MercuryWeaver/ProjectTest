@@ -19,6 +19,7 @@ import GuruListMenu from './GuruList';
 import SiswaListMenu from './SiswaList';
 import RuanganListMenu from './RuanganList';
 import PendaftaranMenu from './Pendaftaran';
+import MappingMenu from './MappingKelas';
 
 import { Logout } from '../../utils/UserAccess';
 
@@ -37,7 +38,17 @@ export async function getAllTeachers() {
     return response.data;
 }
 
-export async function getDropDowns() {
+export async function getAllStudents() {
+    const response = await api.get("/admin/me/teachers");
+    return response.data;
+}
+
+export async function getDropDowns(){
+    const response = await api.get("/admin/me/dropdown");
+    return response.data;
+}
+
+export async function getClass() {
     const response = await api.get("/admin/me/dropdown");
     return response.data.list_class_id;
 }
@@ -50,7 +61,7 @@ export async function getAllRuangan() {
 const MENUS = [
     { key: "Dashboard", Menu: DashboardMenu},
     { key: "Pendaftaran", Menu: PendaftaranMenu},
-    { key: "Mapping Kelas", Menu: DashboardMenu},
+    { key: "Mapping Kelas", Menu: MappingMenu},
     { key: "Jadwal Kelas", Menu: DashboardMenu},
     { key: "Jadwal Guru", Menu: DashboardMenu},
     { key: "Siswa", Menu: SiswaListMenu},
@@ -96,11 +107,10 @@ export default function AdminHome() {
 
                 if (CurrentMenu === "Dashboard") data = await getAdminDashboard();
                 else if (CurrentMenu === "Pendaftaran") data = await getStudentNoEnroll();
-                else if (CurrentMenu === "MappingKelas") data = await getAdminDashboard();
-                else if (CurrentMenu === "Siswa") data = await getDropDowns();
+                else if (CurrentMenu === "Mapping Kelas") data = await getDropDowns();
+                else if (CurrentMenu === "Siswa") data = await getClass();
                 else if (CurrentMenu === "Guru") data = await getAllTeachers();
                 else if (CurrentMenu === "Ruangan") data = await getAllRuangan();
-
                 if (!cancelled) {
                     setMenuData(data);
                     setLoadedFor(CurrentMenu);
