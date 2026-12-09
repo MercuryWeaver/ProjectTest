@@ -19,6 +19,7 @@ import GuruListMenu from './GuruList';
 import SiswaListMenu from './SiswaList';
 import RuanganListMenu from './RuanganList';
 import PendaftaranMenu from './Pendaftaran';
+import JadwalMenu from './Jadwal';
 import MappingMenu from './MappingKelas';
 
 import { Logout } from '../../utils/UserAccess';
