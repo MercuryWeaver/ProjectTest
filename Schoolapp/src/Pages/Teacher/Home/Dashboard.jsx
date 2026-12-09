@@ -97,7 +97,6 @@ function DashboardContent({ data }) {
 
     const Schedule = useMemo(
         () => buildScheduleByDay(scheduleSource),
-        // depend on the array reference; callers should pass a stable one
         [scheduleSource]
     );
 
@@ -106,7 +105,6 @@ function DashboardContent({ data }) {
     const isWeekend = day === "Minggu" || day === "Sabtu";
     const defaultSelectedDay = isWeekend ? "Senin" : day;
 
-    // index of the day we want to show by default (0 if not found)
     const computedDefaultIdx = useMemo(() => {
         const idx = Schedule.findIndex(d => d.day === defaultSelectedDay);
         return idx >= 0 ? idx : 0;
@@ -115,7 +113,6 @@ function DashboardContent({ data }) {
     const [activeIndex, setActiveIndex] = useState(computedDefaultIdx);
     const [selectedDaySubject, setSelectedDaySubject] = useState(null);
 
-    // Keep activeIndex in range when Schedule changes (e.g. data refresh).
     useEffect(() => {
         if (activeIndex >= Schedule.length) {
             setActiveIndex(computedDefaultIdx);
@@ -127,10 +124,6 @@ function DashboardContent({ data }) {
         [Schedule, activeIndex]
     );
 
-    // Auto-select "subject within current hour" whenever the day changes.
-    // Note: selectedDaySubjects is derived from Schedule[activeIndex], which
-    // itself only changes when activeIndex or Schedule changes — so this is
-    // effectively an [activeIndex, Schedule] dependency, no stale closure.
     useEffect(() => {
         if (isWeekend && Schedule[activeIndex]?.day === DAYS[0]) {
             setSelectedDaySubject(null);
@@ -140,12 +133,12 @@ function DashboardContent({ data }) {
     }, [activeIndex, Schedule, isWeekend, selectedDaySubjects]);
 
     // Download profile pictures once per schedule identity.
-    useEffect(() => {
-        const urls = scheduleSource
-            .map(s => s?.teacher?.photo_profile)
-            .filter(Boolean);
-        if (urls.length) downloadAllPfps(urls);
-    }, [scheduleSource]);
+    // useEffect(() => {
+    //     const urls = scheduleSource
+    //         .map(s => s?.teacher?.photo_profile)
+    //         .filter(Boolean);
+    //     if (urls.length) downloadAllPfps(urls);
+    // }, [scheduleSource]);
 
     const handleDayChange = useCallback((i) => {
         setActiveIndex(i);

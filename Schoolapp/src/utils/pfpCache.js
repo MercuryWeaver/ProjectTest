@@ -32,7 +32,6 @@ export async function downloadPfp(url) {
   }
 }
 
-// existing API, unchanged behavior — still used by other files
 export async function getCachedPfp(cacheKey, url) {
   const cache = readCache();
   if (cache[cacheKey]) return cache[cacheKey];
@@ -41,10 +40,9 @@ export async function getCachedPfp(cacheKey, url) {
     cache[cacheKey] = dataUrl;
     writeCache(cache);
   }
-  return dataUrl; // null on failure, never throws
+  return dataUrl;
 }
 
-// download + cache many, returns { url: dataUrl|null }
 export async function downloadAllPfps(urls) {
   const cache = readCache();
   const result = {};

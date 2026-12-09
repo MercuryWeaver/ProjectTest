@@ -4,6 +4,7 @@ import FolderWriteIcon from '../../../assets/icons/GraphFile.svg?react';
 import EditIcon from '../../../assets/icons/Edit.svg?react';
 import Maglass from '../../../assets/icons/Glass.svg?react';
 import api, { updateReportData } from "../../../api/SchoolApi";
+import { readCachedPfp, downloadAllPfps } from '../../../utils/pfpCache';
 import { Navigate } from "react-router-dom";
 
 export async function getClasses(sub_id) {
@@ -18,6 +19,45 @@ export async function getSemesters(sub_id, class_id) {
     ]);
 
     return { semester1: sem1.data, semester2: sem2.data };
+}
+
+function usePfps(students) {
+    const [pfpMap, setPfpMap] = useState({});
+
+    const urls = useMemo(
+        () => Array.from(new Set(students.map(s => s.PP).filter(Boolean))),
+        [students]
+    );
+
+    useEffect(() => {
+        if (urls.length === 0) { setPfpMap({}); return; }
+
+        const immediate = {};
+        const missing = [];
+        for (const url of urls) {
+            const hit = readCachedPfp(`dashboard:${url}`);
+            if (hit) immediate[url] = hit;
+            else missing.push(url);
+        }
+        setPfpMap(immediate);
+        if (missing.length === 0) return;
+
+        let cancelled = false;
+        downloadAllPfps(missing).then(map => {
+            if (!cancelled) setPfpMap(prev => ({ ...prev, ...map }));
+        });
+
+        return () => { cancelled = true; };
+    }, [urls]);
+
+    return pfpMap;
+}
+
+export default function ReportMenu({data, loading, error}){
+    if (loading) return <p>Loading...</p>;
+    if (error) return <p>Error: {error.message}</p>;
+    if (!data) return <Navigate to="/Ooops" replace />;
+    return (<Content data={data}/>);
 }
 
 function EditMenu({ Student, onClose, onSaved, Sub_ID, Kelas, Semester }) {
@@ -161,7 +201,7 @@ function EditMenu({ Student, onClose, onSaved, Sub_ID, Kelas, Semester }) {
     );
 }
 
-export default function ReportMenu({ data, loading, error }) {
+export default function Content({ data }) {
     const [SelectedSubject, setSelectedSubject] = useState(null);
     const [SelectedClass, setSelectedClass] = useState(null); // store full object
     const [Typing, setTyping] = useState(false);
@@ -177,7 +217,6 @@ export default function ReportMenu({ data, loading, error }) {
     const [ActiveSemester, setActiveSemester] = useState(1);
     const [Editing, setEditing] = useState(false);
 
-    // Fetch classes when subject changes
     useEffect(() => {
         if (!SelectedSubject?.subject_id) {
             setClasses(null);
@@ -190,7 +229,6 @@ export default function ReportMenu({ data, loading, error }) {
         return () => { cancelled = true; };
     }, [SelectedSubject]);
 
-    // Fetch scores when subject AND class are selected
     useEffect(() => {
         if (!SelectedSubject?.subject_id || !SelectedClass?.class_id) {
             setScores({ semester1: null, semester2: null });
@@ -212,14 +250,9 @@ export default function ReportMenu({ data, loading, error }) {
         return () => { cancelled = true; };
     }, [SelectedSubject, SelectedClass]);
 
-    if (loading) return <p>Loading...</p>;
-    if (error) return <p>Error: {error.message}</p>;
-    if (!data) return <Navigate to="/Ooops" replace />;
-
-    // Pick which semester's list to show
     const semesterKey = ActiveSemester === 1 ? 'semester1' : 'semester2';
     const studentsRaw = Scores[semesterKey] ?? [];
-    // Normalize field names — adjust based on your API shape
+
     const Students = studentsRaw.map(s => ({
         NIS: s.nis ?? s.NIS ?? s.student_nis,
         Nama: s.name ?? s.student_name ?? s.full_name ?? '',
@@ -229,7 +262,7 @@ export default function ReportMenu({ data, loading, error }) {
         Tugas: s.tugas ?? null,
         Notes: s.teacher_note ?? null,
     }));
-
+    const PfpMap = usePfps(Students);
     const q = Search.trim().toLowerCase();
     const filteredStudents = q
         ? Students.filter(s =>
@@ -292,7 +325,7 @@ export default function ReportMenu({ data, loading, error }) {
                     {Typing ? null : <Icon icon={Maglass} iconClassName='ml-auto mr-auto' boxClassName='' />}
                 </div>
 
-                <div className='mt-9.5 flex rounded-[15px] border border-deep-purple-blue overflow-hidden h-9.25'>
+                <div className='mt-9.5 ml-4 flex rounded-[15px] border border-deep-purple-blue overflow-hidden h-9.25'>
                     <button
                         onClick={() => setActiveSemester(1)}
                         className={`px-4 text-[16px] ${ActiveSemester === 1 ? 'bg-deep-purple-blue text-98-white' : 'bg-98-white text-deep-purple-blue'}`}
@@ -333,8 +366,8 @@ export default function ReportMenu({ data, loading, error }) {
                 )}
                 {!ScoresLoading && !ScoresError && filteredStudents.map((s, i) => (
                     <div key={s.NIS ?? i} className='p-4 grid grid-cols-[auto_1fr_8rem_6rem_6rem_6rem_6rem] gap-x-6 items-center'>
-                        {s.PP
-                            ? <img src={s.PP} alt={s.Nama} className='shrink-0 ml-8 w-22.5 h-27.75 rounded-[15px] object-cover' />
+                        {PfpMap[s.PP]
+                            ? <img src={PfpMap[s.PP]} alt={s.Nama} className='shrink-0 ml-8 w-22.5 h-27.75 rounded-[15px] object-cover' />
                             : <div className='shrink-0 ml-8 w-22.5 h-27.75 rounded-[15px] bg-red-800' />}
                         <p className='text-left'>{s.Nama}</p>
                         <p className='text-center'>{s.NIS}</p>

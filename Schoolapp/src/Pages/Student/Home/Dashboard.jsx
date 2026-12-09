@@ -141,10 +141,8 @@ function Content({ data }) {
     const [activeIndex, setActiveIndex] = useState(defaultIdx);
     const [selectedDaySubject, setSelectedDaySubject] = useState(null);
 
-    // Attendance percentage (unchanged behavior)
     const [hadir, setHadir] = useState(data["attendance_presentation"]);
 
-    // Attendance status for the day. Source of truth: state; synced with `data`.
     const [attendanceStatus, setAttendanceStatus] = useState(
         data?.attendance_status ?? null
     );
@@ -160,8 +158,6 @@ function Content({ data }) {
         setXpanDrop(false);
         try {
             await Hadir(Status);
-            // Optimistic update; the useEffect above will reconcile if the
-            // parent re-fetches and returns a different status.
             setAttendanceStatus(Status);
         } catch (err) {
             console.error('Failed to Attend:', err);
@@ -191,7 +187,6 @@ function Content({ data }) {
             return;
         }
         setSelectedDaySubject(selectSubjectWithinHour(selectedDaySubjects));
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selectedDay, isWeekend]);
 
     useEffect(() => {
