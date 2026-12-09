@@ -6,7 +6,7 @@ import Door from '../../../assets/icons/Door.svg?react';
 import SinglePerson from '../../../assets/icons/SinglePerson.svg?react';
 import placeholderimg from '../../../assets/Images/placeholder.png';
 import { Navigate, useNavigate } from "react-router-dom";
-import { readCachedPfp, downloadAllPfps } from './pfpCache'; // ← adjust to your helper's real path
+import { readCachedPfp, downloadAllPfps } from '../../../utils/pfpCache'; // ← adjust to your helper's real path
 
 function usePfps(urls) {
     const [pfpMap, setPfpMap] = useState({});

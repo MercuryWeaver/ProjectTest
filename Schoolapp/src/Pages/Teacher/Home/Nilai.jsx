@@ -201,7 +201,7 @@ function EditMenu({ Student, onClose, onSaved, Sub_ID, Kelas, Semester }) {
     );
 }
 
-export default function Content({ data }) {
+function Content({ data }) {
     const [SelectedSubject, setSelectedSubject] = useState(null);
     const [SelectedClass, setSelectedClass] = useState(null); // store full object
     const [Typing, setTyping] = useState(false);
